@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { Section, SectionHeader } from "@/components/brand/Section";
 import { EventCard } from "@/components/events/EventCard";
-import { SubscribeButton } from "@/components/events/CalendarActions";
 import { Button } from "@/components/ui/button";
 import { allEvents, eventsWithResources, upcomingEvents } from "@/lib/events";
 import { useNow } from "@/lib/useNow";
@@ -19,7 +18,14 @@ export function ComingUp() {
         id="coming-up"
         label="On the calendar"
         title="Coming up"
-        action={<SubscribeButton />}
+        action={
+          <Button asChild variant="outline">
+            <Link to="/events">
+              Full calendar
+              <ArrowRightIcon aria-hidden="true" />
+            </Link>
+          </Button>
+        }
       />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {later.map((event) => (

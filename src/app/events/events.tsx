@@ -6,11 +6,9 @@ import {
   FileTextIcon,
   PlayIcon,
 } from "lucide-react";
-import { PageHeader } from "@/components/brand/PageHeader";
 import { Section, SectionHeader } from "@/components/brand/Section";
 import { EventCard } from "@/components/events/EventCard";
 import { NextUp } from "@/components/events/NextUp";
-import { SubscribeButton } from "@/components/events/CalendarActions";
 import { EventsCalendar } from "@/components/EventsCalendar";
 import { Button } from "@/components/ui/button";
 import breaksData from "@/data/breaks.json";
@@ -156,20 +154,29 @@ const EventsPage = () => {
 
   return (
     <>
-      <PageHeader
-        label="Events"
-        title="Events"
-        lede="Workshops, talks and socials for anyone interested in AI and machine learning, with past events on record back to 2019."
-      >
-        <div className="mt-8 flex flex-wrap gap-3">
-          <SubscribeButton variant="default" />
-          <Button asChild variant="outline">
-            <a href="#calendar-heading">Month calendar</a>
-          </Button>
+      {/* The month calendar is the page: it comes first, with no page header
+          above it, and the lists of events follow. */}
+      <Section labelledBy="calendar-heading" className="pt-8 sm:pt-10">
+        <SectionHeader
+          as="h1"
+          id="calendar-heading"
+          title="Events"
+          lede="Workshops, talks and socials, plus the weekly exec meeting, holidays and reading weeks, month by month."
+        />
+        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <EventsCalendar
+            events={allEvents}
+            meetings={meetingsData.meetings}
+            breaks={breaksData.breaks}
+            headingLevel="h2"
+          />
         </div>
-      </PageHeader>
+      </Section>
 
-      <Section labelledBy="upcoming-heading" className="pb-8 sm:pb-10">
+      <Section
+        labelledBy="upcoming-heading"
+        className="border-t border-border pb-8 sm:pb-10"
+      >
         <SectionHeader
           id="upcoming-heading"
           label="What's on"
@@ -297,22 +304,6 @@ const EventsPage = () => {
             ))}
           </div>
         )}
-      </Section>
-
-      <Section labelledBy="calendar-heading" className="border-t border-border">
-        <SectionHeader
-          id="calendar-heading"
-          label="By month"
-          title="Calendar"
-          lede="Events, the weekly exec meeting, public holidays and reading weeks, month by month."
-        />
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          <EventsCalendar
-            events={allEvents}
-            meetings={meetingsData.meetings}
-            breaks={breaksData.breaks}
-          />
-        </div>
       </Section>
     </>
   );

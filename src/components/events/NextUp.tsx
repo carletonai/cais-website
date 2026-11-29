@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { ArrowRightIcon } from "lucide-react";
-import { FaDiscord } from "react-icons/fa";
+import { FaDiscord, FaInstagram } from "react-icons/fa";
 import { Ring } from "@/components/brand/Ring";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,12 +14,8 @@ import {
 } from "@/lib/events";
 import { useClockSettled, useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
-import { DISCORD_URL } from "@/lib/links";
-import {
-  AddToCalendarButton,
-  ShareButton,
-  SubscribeButton,
-} from "./CalendarActions";
+import { DISCORD_URL, INSTAGRAM_URL } from "@/lib/links";
+import { AddToCalendarButton, ShareButton } from "./CalendarActions";
 import { Countdown } from "./Countdown";
 import { EventMeta } from "./EventMeta";
 import { RsvpButton } from "./EventLinks";
@@ -68,11 +64,16 @@ export function NextUp({
           Nothing on the calendar yet
         </Heading>
         <p className="mt-4 text-muted-foreground">
-          New events are announced on Instagram and Discord. Subscribe and they
-          will land in your calendar on their own.
+          New events are announced on Instagram and Discord.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <SubscribeButton variant="default" />
+          <Button asChild>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+              <FaInstagram aria-hidden="true" />
+              Follow on Instagram
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </Button>
           <Button asChild variant="outline">
             <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
               <FaDiscord aria-hidden="true" />

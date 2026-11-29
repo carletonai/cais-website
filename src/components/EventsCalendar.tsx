@@ -128,10 +128,12 @@ type EventsCalendarProps = {
   meetings: readonly Meeting[];
   /** Marked on each of their days; weekly meetings skip them. */
   breaks?: readonly Break[];
+  /** The month's heading: one level under the heading the calendar sits in. */
+  headingLevel?: "h2" | "h3";
 };
 
 /**
- * Month view of the same events the cards above list, plus club meetings.
+ * Month view of the same events the cards below list, plus club meetings.
  * Titles only fit in the cells from `md` up; below that each entry is a dot,
  * and the agenda under the grid carries the details at every width. Any
  * entry, in the grid or the agenda, opens its full details.
@@ -140,6 +142,7 @@ export function EventsCalendar({
   events,
   meetings,
   breaks = [],
+  headingLevel: MonthHeading = "h3",
 }: EventsCalendarProps) {
   const now = useNow();
   // Until someone picks a month, the month as of when the page was opened:
@@ -236,13 +239,13 @@ export function EventsCalendar({
         >
           <ChevronLeftIcon />
         </Button>
-        <h3
+        <MonthHeading
           id={headingId}
           aria-live={live ? "polite" : undefined}
           className="whitespace-nowrap text-lg font-semibold sm:text-2xl"
         >
           {monthName(month)}
-        </h3>
+        </MonthHeading>
         <Button
           variant="ghost"
           size="icon"

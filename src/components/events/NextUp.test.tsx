@@ -85,7 +85,7 @@ test("moves on once the event is over, and says when nothing is next", () => {
   expect(
     screen.getByRole("heading", { name: "Nothing on the calendar yet" }),
   ).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: /Subscribe to the calendar/ }),
-  ).toBeInTheDocument();
+  for (const name of [/Follow on Instagram/, /Join the Discord/]) {
+    expect(screen.getByRole("link", { name })).toBeInTheDocument();
+  }
 });

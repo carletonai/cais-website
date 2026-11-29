@@ -20,7 +20,6 @@ import {
   isUpcoming,
   resourceLinks,
 } from "@/lib/events";
-import { webcalFeedUrl } from "@/lib/shared/ics.js";
 import { CONSTITUTION_URL, SOCIAL_LINKS } from "@/lib/links";
 import { cn, seasonLabel } from "@/lib/utils";
 
@@ -47,11 +46,6 @@ const fold = (text: string) =>
 const PAGES: Item[] = [
   ["Home", "/", "about join what we do"],
   ["Events", "/events", "workshops talks socials calendar"],
-  [
-    "Workshop curriculum",
-    "/workshops",
-    "learn series slides recordings code notebooks intro to ai machine learning deep learning",
-  ],
   ["Projects", "/projects", "build code hackathon"],
   ["Current Team", "/team", "exec executives people"],
   ["Past Teams", "/team/past", "alumni history"],
@@ -68,14 +62,6 @@ const PAGES: Item[] = [
 }));
 
 const ACTIONS: Item[] = [
-  {
-    id: "action:subscribe",
-    group: "Actions",
-    title: "Subscribe to the events calendar",
-    keywords: "ics webcal google apple outlook reminders",
-    href: webcalFeedUrl(),
-    icon: CalendarIcon,
-  },
   {
     id: "action:constitution",
     group: "Actions",
@@ -244,7 +230,7 @@ export default function CommandPalette({
     if (item.href.startsWith("/") && !item.href.endsWith(".pdf")) {
       navigatedRef.current = true;
       navigate(item.href);
-    } else if (/^(mailto|webcal):/.test(item.href)) {
+    } else if (item.href.startsWith("mailto:")) {
       window.location.href = item.href;
     } else {
       window.open(item.href, "_blank", "noopener,noreferrer");

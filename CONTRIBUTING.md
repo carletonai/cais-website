@@ -257,23 +257,17 @@ issue.
 The Instagram sync below does the same for posts on its own, when it has a
 token; the form needs none.
 
-## The workshop curriculum
+## Workshop series
 
-`/workshops` lays the club's workshop series out in the order to take them,
-with each session's slides, code and recording. It is built from
-`src/data/curriculum.json`, which only points at events: the titles, dates,
-rooms and links all come from `events.json`, so a workshop is added there
-first (above) and then placed in the curriculum.
+`src/data/curriculum.json` groups workshops into the series they ran in. A
+session's page says which one it is part of ("Part 3 of AI foundations (Fall
+2026)"), and a past session suggests the series' other sessions before
+anything else. The file only points at events, so a workshop is added to
+`events.json` first (above) and then placed in its series.
 
-- `series`: newest first; the first one is "this term" on the page. Each has
-  an `id`, `title`, `season` ("Fall 2026", "2021–22"), a one-paragraph `lede`
-  and its `modules` in the order they ran.
-- A module is `{ "event": "<id>" }`, optionally with a `blurb` to use instead
-  of the event's description (when the description reads as an announcement).
-  A session still to be announced is `{ "title": "...", "blurb": "..." }` with
-  no event; it shows as "Date to be announced" and goes after the dated ones.
-  When the event is created, replace `title` with its `event` id.
-- `standalone.events`: workshops run outside any series, by id.
+- `series`: newest first. Each has an `id`, `title`, `season` ("Fall 2026",
+  "2021–22") and its `modules` in the order they ran.
+- A module is `{ "event": "<id>" }`.
 
 The tests check that every id exists, is a workshop, and appears once.
 
@@ -419,9 +413,8 @@ public/           # Static files: posters, brand assets, the constitution, 404.h
 ### Pages Description
 
 - **Home (/)**: Landing page with CAIS's mission, an About section (`/#about`), and upcoming and past events
-- **Events (/events)**: Upcoming and past events, filterable by type and tag, plus the events calendar
+- **Events (/events)**: The events calendar first, then upcoming events and past events, filterable by type and tag
 - **Event pages (/events/<id>-<title>)**: One page per event, with its poster as the link preview and calendar files
-- **Workshop curriculum (/workshops)**: Every workshop series in the order to take it, with slides, code and recordings
 - **Projects (/projects)**: Showcase of current and past projects
 - **CAIS Terminal (/resources)**: An interactive terminal with the club's links, events, projects and learning resources
 - **Governance (/governance)**: How the club is run; the landing page of the Team tab

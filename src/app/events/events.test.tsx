@@ -30,7 +30,22 @@ const renderEvents = () => {
 const cardTitle = (name: string) =>
   screen.queryByRole("heading", { level: 3, name });
 
-test("leads with the next event, then what follows it", () => {
+test("opens with the month calendar, before any list of events", () => {
+  renderEvents();
+  const headings = screen.getAllByRole("heading");
+  expect(headings[0]).toHaveAccessibleName("Events");
+  expect(headings[0].tagName).toBe("H1");
+  // The month heading comes next, on the month of the next event.
+  expect(headings[1]).toHaveTextContent("October 2026");
+  const calendar = screen.getByRole("table", { name: "October 2026" });
+  const upcoming = screen.getByRole("region", { name: "Upcoming" });
+  expect(
+    calendar.compareDocumentPosition(upcoming) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+test("leads its lists with the next event, then what follows it", () => {
   renderEvents();
   const upcoming = screen.getByRole("region", { name: "Upcoming" });
   expect(

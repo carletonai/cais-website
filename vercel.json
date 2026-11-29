@@ -26,6 +26,11 @@
       "source": "/event/:slug*",
       "destination": "/events",
       "permanent": true
+    },
+    {
+      "source": "/workshops{/}?",
+      "destination": "/events",
+      "permanent": true
     }
   ],
   "rewrites": [

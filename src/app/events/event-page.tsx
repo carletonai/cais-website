@@ -9,7 +9,6 @@ import { ResourceLinks, RsvpButton } from "@/components/events/EventLinks";
 import {
   AddToCalendarButton,
   ShareButton,
-  SubscribeButton,
 } from "@/components/events/CalendarActions";
 import { Countdown } from "@/components/events/Countdown";
 import projectsData from "@/data/projects.json";
@@ -121,14 +120,9 @@ const EventPage = () => {
             {(series || winners) && (
               <ul className="mt-6 space-y-2">
                 {series && (
-                  <li>
-                    <Link
-                      to={series.href}
-                      className="text-primary underline underline-offset-4"
-                    >
-                      Part {series.module.number} of {series.series.title} (
-                      {series.series.season})
-                    </Link>
+                  <li className="text-muted-foreground">
+                    Part {series.module.number} of {series.series.title} (
+                    {series.series.season})
                   </li>
                 )}
                 {winners && (
@@ -169,12 +163,9 @@ const EventPage = () => {
         aria-labelledby="more-events"
         className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6"
       >
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="more-events" className="text-3xl">
-            {past ? `More ${event.type.toLowerCase()}s` : "Also coming up"}
-          </h2>
-          <SubscribeButton />
-        </div>
+        <h2 id="more-events" className="mb-8 text-3xl">
+          {past ? `More ${event.type.toLowerCase()}s` : "Also coming up"}
+        </h2>
         {others.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {others.map((other) => (

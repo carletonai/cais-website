@@ -140,41 +140,6 @@ function SubscribeChoices() {
   );
 }
 
-/** "Subscribe to the calendar": every CAIS event in the visitor's own app. */
-export function SubscribeButton({
-  variant = "outline",
-  className,
-  label = "Subscribe to the calendar",
-}: {
-  variant?: ButtonProps["variant"];
-  className?: string;
-  label?: string;
-}) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant={variant} className={className}>
-          <Rss aria-hidden="true" />
-          {label}
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        onOpenAutoFocus={startOnDialog}
-        className="w-[calc(100%-2rem)] max-w-md"
-      >
-        <DialogTitle className="pr-10 text-2xl">
-          Get CAIS events in your calendar
-        </DialogTitle>
-        <DialogDescription className="mb-5 mt-2">
-          Subscribe and the events on this site show up in your calendar, and
-          stay in sync as we add them here.
-        </DialogDescription>
-        <SubscribeChoices />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 /** Add one event to a calendar: a file for most apps, or Google/Outlook.com. */
 export function AddToCalendarButton({
   event,

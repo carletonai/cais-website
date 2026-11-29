@@ -36,10 +36,6 @@
       "title": "Events: AI Workshops, Talks & Socials",
       "description": "AI workshops, talks, socials and hackathons run by the Carleton AI Society at Carleton University in Ottawa. See what is coming up and browse every past event."
     },
-    "/workshops": {
-      "title": "AI & Machine Learning Workshops",
-      "description": "Every CAIS workshop series in the order to take it, from AI basics to machine learning and deep learning, with the slides, code and recordings that are online."
-    },
     "/projects": {
       "title": "Student AI & Machine Learning Projects",
       "description": "AI and machine learning projects built by Carleton AI Society members at Carleton University, plus the winning entries from the hackathons we have hosted."

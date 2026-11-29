@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { SubscribeButton } from "@/components/events/CalendarActions";
 import { clubToday } from "@/lib/events";
 import { CONSTITUTION_URL, SOCIAL_LINKS } from "@/lib/links";
 import { useNow } from "@/lib/useNow";
@@ -9,7 +8,6 @@ const COLUMNS = [
     title: "Explore",
     links: [
       { label: "Events", to: "/events" },
-      { label: "Workshop curriculum", to: "/workshops" },
       { label: "Projects", to: "/projects" },
       { label: "CAIS Terminal", to: "/resources" },
       { label: "Contact", to: "/contact" },
@@ -49,7 +47,6 @@ export default function Footer() {
             A student club at Carleton University for anyone interested in AI
             and machine learning.
           </p>
-          <SubscribeButton className="mt-5" />
         </div>
         {COLUMNS.map(({ title, links }) => (
           <nav key={title} aria-label={title}>

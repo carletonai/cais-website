@@ -2,12 +2,9 @@ import curriculumData from "@/data/curriculum.json";
 import {
   type CurriculumSeries,
   allSeries,
-  currentSeries,
   curriculumEventIds,
-  moduleState,
   relatedEvents,
   seriesOf,
-  standaloneWorkshops,
 } from "./curriculum";
 import { allEvents, pastEvents } from "./events";
 
@@ -22,28 +19,13 @@ describe("curriculum.json", () => {
     expect(new Set(used).size).toBe(used.length);
   });
 
-  it("gives every session a title and lists each series in the order it ran", () => {
+  it("lists each series' sessions in the order they ran", () => {
     for (const series of curriculum.series) {
       expect(series.modules.length).toBeGreaterThan(0);
-      let last = "";
-      for (const entry of series.modules) {
-        const event = allEvents.find((e) => e.id === entry.event);
-        expect(entry.title ?? event?.title).toBeTruthy();
-        if (event) {
-          expect(event.date >= last).toBe(true);
-          last = event.date;
-        }
-      }
-    }
-  });
-
-  it("puts sessions still to be announced after the ones with a date", () => {
-    for (const series of curriculum.series) {
-      const firstPlanned = series.modules.findIndex((m) => !m.event);
-      if (firstPlanned === -1) continue;
-      for (const entry of series.modules.slice(firstPlanned)) {
-        expect(entry.event).toBeUndefined();
-      }
+      const dates = series.modules.map(
+        (entry) => allEvents.find((e) => e.id === entry.event)!.date,
+      );
+      expect(dates).toEqual([...dates].sort());
     }
   });
 
@@ -56,71 +38,19 @@ describe("curriculum.json", () => {
 });
 
 describe("allSeries", () => {
-  it("numbers the sessions from 1 and takes copy from the event", () => {
+  it("numbers the sessions from 1, with their events", () => {
     const series = allSeries.find((s) => s.id === "ai-workshops-winter-2026");
     expect(series).toBeDefined();
     expect(series!.modules.map((m) => m.number)).toEqual([1, 2, 3, 4, 5]);
-    const chatbot = series!.modules[3];
-    expect(chatbot.title).toBe("Building an AI Chatbot!");
-    expect(chatbot.blurb).toBe(chatbot.event!.description);
-  });
-
-  it("lets a series override the event's description with a blurb", () => {
-    const intro = currentSeries.modules[0];
-    expect(intro.event?.id).toBe("64");
-    expect(intro.blurb).not.toBe(intro.event!.description);
-  });
-
-  it("leads with this term's series: its latest session is the newest of any", () => {
-    const latest = (series: (typeof allSeries)[number]) =>
-      series.modules.reduce(
-        (d, m) => (m.event && m.event.date > d ? m.event.date : d),
-        "",
-      );
-    expect(currentSeries).toBe(allSeries[0]);
-    for (const series of allSeries.slice(1)) {
-      expect(latest(currentSeries) > latest(series)).toBe(true);
-    }
-  });
-});
-
-describe("moduleState", () => {
-  const [intro, agentic] = currentSeries.modules;
-  // A session still to be announced: a title, no event.
-  const unannounced = { number: 9, title: "Next topic", blurb: "" };
-
-  it("tells a session that ran from one on the calendar and one unscheduled", () => {
-    const now = new Date("2026-10-05T12:00:00-04:00");
-    expect(moduleState(intro, now)).toBe("done");
-    expect(moduleState(agentic, now)).toBe("scheduled");
-    expect(moduleState(unannounced, now)).toBe("planned");
-  });
-
-  it("counts a session as done only once it is over", () => {
-    const during = new Date("2026-10-09T18:30:00-04:00");
-    expect(moduleState(agentic, during)).toBe("scheduled");
-    const after = new Date("2026-10-09T19:00:00-04:00");
-    expect(moduleState(agentic, after)).toBe("done");
-  });
-});
-
-describe("standaloneWorkshops", () => {
-  it("runs newest first", () => {
-    const dates = standaloneWorkshops.events.map((event) => event.date);
-    expect(dates).toEqual([...dates].sort().reverse());
+    expect(series!.modules[3].event.title).toBe("Building an AI Chatbot!");
   });
 });
 
 describe("seriesOf", () => {
-  it("finds an event's series and place, and where /workshops shows it", () => {
+  it("finds an event's series and its place in it", () => {
     const place = seriesOf("45");
     expect(place?.series.id).toBe("machine-learning-2021-22");
     expect(place?.module.number).toBe(3);
-    expect(place?.href).toBe("/workshops#machine-learning-2021-22");
-  });
-
-  it("points a session of the current series at its heading", () => {
-    expect(seriesOf("66")?.href).toBe("/workshops#current-series-heading");
   });
 
   it("is undefined for an event outside every series", () => {

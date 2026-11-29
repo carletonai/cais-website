@@ -28,7 +28,6 @@ describe("Navbar Component", () => {
     const links = [
       "Home",
       "Events",
-      "Workshops",
       "Projects",
       "Team",
       "Governance",
@@ -39,6 +38,7 @@ describe("Navbar Component", () => {
     links.forEach((link) => {
       expect(screen.getAllByText(link).length).toBeGreaterThan(0);
     });
+    expect(screen.queryByText("Workshops")).not.toBeInTheDocument();
   });
 
   it("shows mobile menu when hamburger button is clicked", () => {
