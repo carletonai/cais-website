@@ -53,7 +53,7 @@ Available commands:
   about     - About CAIS
   links     - Show useful AI learning links
   courses   - Show recommended courses
-  projects  - Show current projects
+  projects  - Show the club's projects
   events    - Show upcoming events
   team      - Show executive team
   join      - How to join CAIS

@@ -95,7 +95,7 @@ exports[`renders ProjectsPage correctly 1`] = `
             <span
               class="text-primary"
             >
-              Active Project
+              Previous Project
             </span>
             <span
               aria-hidden="true"
@@ -103,7 +103,7 @@ exports[`renders ProjectsPage correctly 1`] = `
               ·
             </span>
             <span>
-              2025–present
+              Summer 2025
             </span>
           </p>
           <h3
@@ -170,7 +170,7 @@ exports[`renders ProjectsPage correctly 1`] = `
               ·
             </span>
             <span>
-              2024–25
+              Summer 2025
             </span>
           </p>
           <h3

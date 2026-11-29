@@ -3,11 +3,11 @@
     {
       "id": "cais-terminal",
       "title": "CAIS Terminal",
-      "status": "Active Project",
+      "status": "Previous Project",
       "description": "An interactive terminal in the browser for exploring CAIS: learning resources, community links, upcoming events, the team, and a few easter eggs. Type 'help' to get started.",
       "link": "/resources",
       "tags": ["React", "TypeScript", "Terminal UI"],
-      "period": "2025–present"
+      "period": "Summer 2025"
     },
     {
       "id": "cumind",
@@ -16,7 +16,7 @@
       "description": "A MuZero-style reinforcement learning framework built with JAX and Flax, combining a learned model with Monte Carlo Tree Search for complex decision-making environments.",
       "link": "https://github.com/carletonai/CuMind",
       "tags": ["JAX", "Flax", "MuZero", "MCTS", "Reinforcement Learning"],
-      "period": "2024–25"
+      "period": "Summer 2025"
     },
     {
       "id": "carleton-ai-show",
