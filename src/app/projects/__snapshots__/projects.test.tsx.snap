@@ -182,7 +182,7 @@ exports[`renders ProjectsPage correctly 1`] = `
           <p
             class="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground"
           >
-            Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. From that, a trade calculator and a draft board, built on free nflverse data.
+            Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. The goal is a trade calculator and a draft board, using free nflverse data.
           </p>
           <ul
             aria-label="Built with"

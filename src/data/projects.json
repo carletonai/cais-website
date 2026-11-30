@@ -14,7 +14,7 @@
       "title": "AI NFL GM",
       "status": "Active Project",
       "period": "Fall 2026",
-      "description": "Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. From that, a trade calculator and a draft board, built on free nflverse data.",
+      "description": "Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. The goal is a trade calculator and a draft board, using free nflverse data.",
       "link": "https://github.com/carletonai/ai-nfl-gm",
       "tags": ["Python", "pandas", "Sports Analytics"]
     },
