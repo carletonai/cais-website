@@ -145,14 +145,14 @@ test("lists weekly meetings through the week, Sunday first, earliest first", asy
     {
       ...execMeeting,
       id: "thursday",
-      title: "NFL GM AI Meeting",
+      title: "AI NFL GM Meeting",
       date: "2026-09-24",
       time: "6:00 PM - 7:00 PM",
     },
     {
       ...execMeeting,
       id: "monday",
-      title: "RLPokemon Meeting",
+      title: "RL Pokemon Meeting",
       date: "2026-09-28",
       time: "7:00 PM - 7:30 PM",
     },
@@ -175,9 +175,9 @@ test("lists weekly meetings through the week, Sunday first, earliest first", asy
   expect(titles(agenda)).toEqual([
     "AI Notetaker Meeting",
     "BBUAV Meeting",
-    "RLPokemon Meeting",
+    "RL Pokemon Meeting",
     "Exec Meeting",
-    "NFL GM AI Meeting",
+    "AI NFL GM Meeting",
   ]);
   // A Sunday with two shows them in the order they happen.
   expect(titles(dayCell(4))).toEqual(["AI Notetaker Meeting", "BBUAV Meeting"]);
@@ -354,8 +354,8 @@ test("links a project meeting's code from its details", async () => {
   const user = setup([
     {
       ...execMeeting,
-      id: "rlpokemon",
-      title: "RLPokemon Meeting",
+      id: "rl-pokemon",
+      title: "RL Pokemon Meeting",
       date: "2026-09-28",
       location: "Online",
       link: "https://github.com/carletonai/pokemon-battle-trainer",
@@ -363,9 +363,9 @@ test("links a project meeting's code from its details", async () => {
   ]);
 
   await user.click(
-    within(dayCell(28)).getByRole("button", { name: "RLPokemon Meeting" }),
+    within(dayCell(28)).getByRole("button", { name: "RL Pokemon Meeting" }),
   );
-  const details = screen.getByRole("dialog", { name: "RLPokemon Meeting" });
+  const details = screen.getByRole("dialog", { name: "RL Pokemon Meeting" });
   expect(
     within(details).getByRole("link", { name: /^Code on GitHub/ }),
   ).toHaveAttribute(

@@ -19,37 +19,41 @@
       "until": "2026-12-01"
     },
     {
-      "id": "ai-notetaker-meeting-2026-12",
+      "id": "ai-notetaker-meeting-2026-11",
       "title": "AI Notetaker Meeting",
-      "date": "2026-12-06",
+      "date": "2026-11-15",
       "time": "12:00 PM - 12:30 PM",
       "location": "Online",
       "weekly": true,
       "until": "2026-12-13"
     },
     {
-      "id": "bbuav-meeting-2026-12",
+      "id": "bbuav-meeting-2026-09",
       "title": "BBUAV Meeting",
-      "date": "2026-12-06",
+      "date": "2026-09-27",
       "time": "2:00 PM - 2:30 PM",
       "location": "Canal Building 3400",
       "weekly": true,
       "until": "2026-12-13"
     },
     {
-      "id": "rlpokemon-meeting-2026-11",
-      "title": "RLPokemon Meeting",
-      "date": "2026-11-30",
+      "id": "rl-pokemon-meeting-2026-11",
+      "title": "RL Pokemon Meeting",
+      "date": "2026-11-09",
       "time": "7:00 PM - 7:30 PM",
       "location": "Online",
+      "weekly": true,
+      "until": "2026-11-30",
       "link": "https://github.com/carletonai/pokemon-battle-trainer"
     },
     {
-      "id": "nfl-gm-ai-meeting-2026-12",
-      "title": "NFL GM AI Meeting",
-      "date": "2026-12-03",
+      "id": "ai-nfl-gm-meeting-2026-11",
+      "title": "AI NFL GM Meeting",
+      "date": "2026-11-12",
       "time": "6:00 PM - 7:00 PM",
       "location": "Hybrid",
+      "weekly": true,
+      "until": "2026-12-03",
       "link": "https://github.com/carletonai/ai-nfl-gm"
     }
   ]

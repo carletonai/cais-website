@@ -273,7 +273,7 @@ The tests check that every id exists, is a workshop, and appears once.
 
 ## Weekly meetings, reading weeks and exams
 
-The exec meeting and the project meetings (RLPokemon, NFL GM AI, BBUAV, AI
+The exec meeting and the project meetings (RL Pokemon, AI NFL GM, BBUAV, AI
 Notetaker) come from `src/data/meetings.json`: the `date` of the first
 meeting, its `time` and room (`location`, or "Online"), and `weekly: true` to
 repeat it on that weekday. An `until` date stops it, for the end of term or
