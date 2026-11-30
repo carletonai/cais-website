@@ -271,12 +271,14 @@ anything else. The file only points at events, so a workshop is added to
 
 The tests check that every id exists, is a workshop, and appears once.
 
-## The exec meeting and reading weeks
+## Weekly meetings and reading weeks
 
-The weekly exec meeting comes from `src/data/meetings.json`: the `date` of
-the first meeting, its `time` and room (`location`), and `weekly: true` to
-repeat it on that weekday (an `until` date stops it). It shows on the events
-calendar only, never as an event card.
+The weekly exec meeting and the project meetings (RLPokemon, NFL GM AI,
+BBUAV, AI Notetaker) come from `src/data/meetings.json`: the `date` of the
+first meeting, its `time` and room (`location`, or "Online"), and
+`weekly: true` to repeat it on that weekday (an `until` date stops it, for
+instance when a project wraps up). They show on the events calendar only,
+never as event cards, listed through the week from Sunday.
 
 When the meeting changes room, time or day, keep the past weeks as they were:
 give the current entry an `until` on its last meeting, and add a new entry

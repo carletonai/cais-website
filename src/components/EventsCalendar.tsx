@@ -18,6 +18,7 @@ import {
   DAYS,
   LONG_MONTHS,
   MONTHS,
+  byWeekday,
   clubToday,
   duringBreak,
   eventDate,
@@ -175,9 +176,9 @@ export function EventsCalendar({
     )
     .sort((a, b) => eventDate(a).getTime() - eventDate(b).getTime());
 
-  const monthMeetings = meetings.filter((meeting) =>
-    days.some((day) => meetsOn(meeting, day, breaks)),
-  );
+  const monthMeetings = meetings
+    .filter((meeting) => days.some((day) => meetsOn(meeting, day, breaks)))
+    .sort(byWeekday);
   const monthHolidays = holidaysInMonth(year, monthIndex + 1);
   const monthBreaks = breaks.filter((termBreak) =>
     days.some((day) => duringBreak(termBreak, day)),

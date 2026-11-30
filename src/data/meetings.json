@@ -16,6 +16,38 @@
       "time": "5:30 PM - 6:00 PM",
       "location": "MacOdrum Library",
       "weekly": true
+    },
+    {
+      "id": "ai-notetaker-meeting-2026-12",
+      "title": "AI Notetaker Meeting",
+      "date": "2026-12-06",
+      "time": "12:00 PM - 12:30 PM",
+      "location": "Online",
+      "weekly": true
+    },
+    {
+      "id": "bbuav-meeting-2026-12",
+      "title": "BBUAV Meeting",
+      "date": "2026-12-06",
+      "time": "2:00 PM - 2:30 PM",
+      "location": "Canal Building 3400",
+      "weekly": true
+    },
+    {
+      "id": "rlpokemon-meeting-2026-11",
+      "title": "RLPokemon Meeting",
+      "date": "2026-11-30",
+      "time": "7:00 PM - 7:30 PM",
+      "location": "Online",
+      "weekly": true
+    },
+    {
+      "id": "nfl-gm-ai-meeting-2026-12",
+      "title": "NFL GM AI Meeting",
+      "date": "2026-12-03",
+      "time": "6:00 PM - 7:00 PM",
+      "location": "Hybrid",
+      "weekly": true
     }
   ]
 }

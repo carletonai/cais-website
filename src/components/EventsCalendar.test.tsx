@@ -132,6 +132,57 @@ test("repeats a weekly meeting from its first date on", async () => {
   }
 });
 
+test("lists weekly meetings through the week, Sunday first, earliest first", async () => {
+  // Listed out of order, as a data file might have them.
+  const projectMeetings: Meeting[] = [
+    {
+      ...execMeeting,
+      id: "late-sunday",
+      title: "BBUAV Meeting",
+      date: "2026-09-27",
+      time: "2:00 PM - 2:30 PM",
+    },
+    {
+      ...execMeeting,
+      id: "thursday",
+      title: "NFL GM AI Meeting",
+      date: "2026-09-24",
+      time: "6:00 PM - 7:00 PM",
+    },
+    {
+      ...execMeeting,
+      id: "monday",
+      title: "RLPokemon Meeting",
+      date: "2026-09-28",
+      time: "7:00 PM - 7:30 PM",
+    },
+    {
+      ...execMeeting,
+      id: "early-sunday",
+      title: "AI Notetaker Meeting",
+      date: "2026-09-27",
+      time: "12:00 PM - 12:30 PM",
+    },
+  ];
+  const user = setup([execMeeting, ...projectMeetings]);
+  await user.click(screen.getByRole("button", { name: "Next month" }));
+
+  const titles = (within: HTMLElement) =>
+    [...within.querySelectorAll("li")].map((li) =>
+      li.textContent?.replace(/(Meeting).*/, "$1"),
+    );
+  const agenda = screen.getByText("Tuesdays").closest("ul")!;
+  expect(titles(agenda)).toEqual([
+    "AI Notetaker Meeting",
+    "BBUAV Meeting",
+    "RLPokemon Meeting",
+    "Exec Meeting",
+    "NFL GM AI Meeting",
+  ]);
+  // A Sunday with two shows them in the order they happen.
+  expect(titles(dayCell(4))).toEqual(["AI Notetaker Meeting", "BBUAV Meeting"]);
+});
+
 test("stops a weekly meeting after its last date", async () => {
   const user = setup([{ ...execMeeting, until: "2026-10-13" }]);
 

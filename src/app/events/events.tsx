@@ -161,7 +161,7 @@ const EventsPage = () => {
           as="h1"
           id="calendar-heading"
           title="Events"
-          lede="Workshops, talks and socials, plus the weekly exec meeting, holidays and reading weeks, month by month."
+          lede="Workshops, talks and socials, plus the weekly exec and project meetings, holidays and reading weeks, month by month."
         />
         <div className="overflow-hidden rounded-2xl border border-border bg-card">
           <EventsCalendar

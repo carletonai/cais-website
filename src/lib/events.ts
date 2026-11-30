@@ -7,6 +7,7 @@ import {
   formatEventDate,
   formatStart,
   idFromSlug,
+  parseClockTimes,
 } from "@/lib/shared/event-time.js";
 
 export {
@@ -346,9 +347,9 @@ export const clubNumbers = (events: readonly ClubEvent[] = allEvents) => ({
 });
 
 /**
- * Calendar-only entries from meetings.json, like the exec meeting: they show
- * on the events calendar but never as an event card, on the home page, or in
- * the resources terminal.
+ * Calendar-only entries from meetings.json, like the exec meeting and the
+ * weekly project meetings: they show on the events calendar but never as an
+ * event card, on the home page, or in the resources terminal.
  */
 export type Meeting = {
   id: string;
@@ -398,3 +399,13 @@ export const meetsOn = (
         !breaks.some((termBreak) => duringBreak(termBreak, day))
     : day.getTime() === first.getTime();
 };
+
+/**
+ * Orders meetings through the week, Sunday first, then by start time, so a
+ * day with two reads in the order they happen and the list under the
+ * calendar reads like the week.
+ */
+export const byWeekday = (a: Meeting, b: Meeting) =>
+  eventDate(a).getDay() - eventDate(b).getDay() ||
+  (parseClockTimes(a.time)?.startMin ?? 0) -
+    (parseClockTimes(b.time)?.startMin ?? 0);
