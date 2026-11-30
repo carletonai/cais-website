@@ -105,7 +105,7 @@ const buildItems = (now: Date): Item[] => {
     group: "Projects" as const,
     title: project.title,
     detail: project.status,
-    keywords: `${project.tags.join(" ")} ${project.description}`,
+    keywords: `${(project.tags ?? []).join(" ")} ${project.description}`,
     href: project.link ?? "/projects",
     icon: FolderGit2Icon,
   }));

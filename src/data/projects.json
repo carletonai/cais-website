@@ -19,6 +19,13 @@
       "tags": ["Python", "pandas", "Sports Analytics"]
     },
     {
+      "id": "ai-notetaker",
+      "title": "AI Notetaker",
+      "status": "Active Project",
+      "period": "Fall 2026",
+      "description": "A club project building an AI notetaker. It started in November 2026, and the team meets online every Sunday."
+    },
+    {
       "id": "cais-terminal",
       "title": "CAIS Terminal",
       "status": "Previous Project",

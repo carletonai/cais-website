@@ -231,6 +231,37 @@ exports[`renders ProjectsPage correctly 1`] = `
             <span
               class="text-primary"
             >
+              Active Project
+            </span>
+            <span
+              aria-hidden="true"
+            >
+              ·
+            </span>
+            <span>
+              Fall 2026
+            </span>
+          </p>
+          <h3
+            class="mb-2 text-xl"
+          >
+            AI Notetaker
+          </h3>
+          <p
+            class="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground"
+          >
+            A club project building an AI notetaker. It started in November 2026, and the team meets online every Sunday.
+          </p>
+        </li>
+        <li
+          class="group flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-150 hover:border-input"
+        >
+          <p
+            class="label-mono mb-4 flex flex-wrap items-center gap-x-2 text-muted-foreground"
+          >
+            <span
+              class="text-primary"
+            >
               Previous Project
             </span>
             <span
