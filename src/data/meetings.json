@@ -15,7 +15,8 @@
       "date": "2026-10-06",
       "time": "5:30 PM - 6:00 PM",
       "location": "MacOdrum Library",
-      "weekly": true
+      "weekly": true,
+      "until": "2026-12-01"
     },
     {
       "id": "ai-notetaker-meeting-2026-12",
