@@ -127,7 +127,7 @@ type EventsCalendarProps = {
   events: readonly ClubEvent[];
   /** Calendar-only entries: shown in the grid, never listed as events. */
   meetings: readonly Meeting[];
-  /** Marked on each of their days; weekly meetings skip them. */
+  /** Marked on each of their days; weekly meetings skip them, except exams. */
   breaks?: readonly Break[];
   /** The month's heading: one level under the heading the calendar sits in. */
   headingLevel?: "h2" | "h3";
