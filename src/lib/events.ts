@@ -362,6 +362,8 @@ export type Meeting = {
   weekly?: boolean;
   /** Last day a weekly meeting can fall on, YYYY-MM-DD. Open-ended if unset. */
   until?: string;
+  /** A project meeting's code, linked from its details. */
+  link?: string;
 };
 
 /**

@@ -46,8 +46,10 @@ describe("terminal commands", () => {
 
   it("shows a project's details by number", async () => {
     await run("project 1");
+    // Numbered as the Projects page lists them.
+    const [first] = projectsData.projects;
     expect(
-      await screen.findByText(/An interactive terminal in the browser/),
+      await screen.findByText(new RegExp(escape(first.description))),
     ).toBeInTheDocument();
   });
 
@@ -89,7 +91,11 @@ describe("terminal commands", () => {
 
   it("reports only numbers counted from the site's data", async () => {
     await run("stats");
-    expect(await screen.findByText(/Projects: 11/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        new RegExp(`Projects: ${projectsData.projects.length}\\b`),
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Papers|Coffee/)).not.toBeInTheDocument();
   });
 

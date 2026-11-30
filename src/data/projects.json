@@ -1,6 +1,24 @@
 {
   "projects": [
     {
+      "id": "pokemon-battle-trainer",
+      "title": "AI Pokémon Battle Trainer",
+      "status": "Active Project",
+      "period": "Fall 2026",
+      "description": "Teaching an AI to battle Pokémon from scratch, then putting it on the real Pokémon Showdown ladder against people, starting with Gen 1 random battles: bots that copy strong players from replays, and one trained by battling itself.",
+      "link": "https://github.com/carletonai/pokemon-battle-trainer",
+      "tags": ["Python", "Reinforcement Learning", "poke-env"]
+    },
+    {
+      "id": "ai-nfl-gm",
+      "title": "AI NFL GM",
+      "status": "Active Project",
+      "period": "Fall 2026",
+      "description": "Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. From that, a trade calculator and a draft board, built on free nflverse data.",
+      "link": "https://github.com/carletonai/ai-nfl-gm",
+      "tags": ["Python", "pandas", "Sports Analytics"]
+    },
+    {
       "id": "cais-terminal",
       "title": "CAIS Terminal",
       "status": "Previous Project",

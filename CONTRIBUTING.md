@@ -277,8 +277,10 @@ The weekly exec meeting and the project meetings (RLPokemon, NFL GM AI,
 BBUAV, AI Notetaker) come from `src/data/meetings.json`: the `date` of the
 first meeting, its `time` and room (`location`, or "Online"), and
 `weekly: true` to repeat it on that weekday (an `until` date stops it, for
-instance when a project wraps up). They show on the events calendar only,
-never as event cards, listed through the week from Sunday.
+instance when a project wraps up). A project meeting can add a `link` to the
+project's code, which its details on the calendar link to. They show on the
+events calendar only, never as event cards, listed through the week from
+Sunday.
 
 When the meeting changes room, time or day, keep the past weeks as they were:
 give the current entry an `until` on its last meeting, and add a new entry

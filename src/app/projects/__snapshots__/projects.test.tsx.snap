@@ -95,6 +95,142 @@ exports[`renders ProjectsPage correctly 1`] = `
             <span
               class="text-primary"
             >
+              Active Project
+            </span>
+            <span
+              aria-hidden="true"
+            >
+              ·
+            </span>
+            <span>
+              Fall 2026
+            </span>
+          </p>
+          <h3
+            class="mb-2 text-xl"
+          >
+            AI Pokémon Battle Trainer
+          </h3>
+          <p
+            class="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground"
+          >
+            Teaching an AI to battle Pokémon from scratch, then putting it on the real Pokémon Showdown ladder against people, starting with Gen 1 random battles: bots that copy strong players from replays, and one trained by battling itself.
+          </p>
+          <ul
+            aria-label="Built with"
+            class="mb-5 flex flex-wrap gap-2"
+          >
+            <li
+              class="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              Python
+            </li>
+            <li
+              class="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              Reinforcement Learning
+            </li>
+            <li
+              class="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              poke-env
+            </li>
+          </ul>
+          <a
+            class="label-mono relative z-10 mt-auto inline-flex min-h-11 items-center gap-2 text-foreground hover:text-primary"
+            href="https://github.com/carletonai/pokemon-battle-trainer"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            View project
+            <span
+              class="sr-only"
+            >
+              : AI Pokémon Battle Trainer (opens in a new tab)
+            </span>
+            <svg
+              aria-hidden="true"
+              class="size-4"
+            />
+          </a>
+        </li>
+        <li
+          class="group flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-150 hover:border-input"
+        >
+          <p
+            class="label-mono mb-4 flex flex-wrap items-center gap-x-2 text-muted-foreground"
+          >
+            <span
+              class="text-primary"
+            >
+              Active Project
+            </span>
+            <span
+              aria-hidden="true"
+            >
+              ·
+            </span>
+            <span>
+              Fall 2026
+            </span>
+          </p>
+          <h3
+            class="mb-2 text-xl"
+          >
+            AI NFL GM
+          </h3>
+          <p
+            class="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground"
+          >
+            Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. From that, a trade calculator and a draft board, built on free nflverse data.
+          </p>
+          <ul
+            aria-label="Built with"
+            class="mb-5 flex flex-wrap gap-2"
+          >
+            <li
+              class="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              Python
+            </li>
+            <li
+              class="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              pandas
+            </li>
+            <li
+              class="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              Sports Analytics
+            </li>
+          </ul>
+          <a
+            class="label-mono relative z-10 mt-auto inline-flex min-h-11 items-center gap-2 text-foreground hover:text-primary"
+            href="https://github.com/carletonai/ai-nfl-gm"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            View project
+            <span
+              class="sr-only"
+            >
+              : AI NFL GM (opens in a new tab)
+            </span>
+            <svg
+              aria-hidden="true"
+              class="size-4"
+            />
+          </a>
+        </li>
+        <li
+          class="group flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-150 hover:border-input"
+        >
+          <p
+            class="label-mono mb-4 flex flex-wrap items-center gap-x-2 text-muted-foreground"
+          >
+            <span
+              class="text-primary"
+            >
               Previous Project
             </span>
             <span

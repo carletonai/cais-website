@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   CalendarIcon,
   ClockIcon,
+  CodeIcon,
   MapPinIcon,
   RepeatIcon,
 } from "lucide-react";
@@ -124,6 +125,20 @@ const MeetingDetails = ({
         <Fact icon={ClockIcon}>{formatTimeRange(meeting.time)}</Fact>
         <Fact icon={MapPinIcon}>{meeting.location}</Fact>
       </ul>
+      {meeting.link && (
+        <Button asChild variant="outline" size="sm" className="mt-4">
+          <a href={meeting.link} target="_blank" rel="noopener noreferrer">
+            <CodeIcon aria-hidden="true" />
+            {meeting.link.startsWith("https://github.com/")
+              ? "Code on GitHub"
+              : "Project page"}
+            <span className="sr-only">
+              {" "}
+              for {meeting.title} (opens in a new tab)
+            </span>
+          </a>
+        </Button>
+      )}
     </>
   );
 };

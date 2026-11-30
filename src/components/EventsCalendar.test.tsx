@@ -308,6 +308,32 @@ test("opens a meeting's details for the day that was clicked", async () => {
   expect(details).toHaveTextContent("Every Tuesday");
   expect(details).toHaveTextContent("5:30–6:00 PM");
   expect(details).toHaveTextContent("MacOdrum Library");
+  // The exec meeting has no project, so no code to link.
+  expect(within(details).queryByRole("link")).toBeNull();
+});
+
+test("links a project meeting's code from its details", async () => {
+  const user = setup([
+    {
+      ...execMeeting,
+      id: "rlpokemon",
+      title: "RLPokemon Meeting",
+      date: "2026-09-28",
+      location: "Online",
+      link: "https://github.com/carletonai/pokemon-battle-trainer",
+    },
+  ]);
+
+  await user.click(
+    within(dayCell(28)).getByRole("button", { name: "RLPokemon Meeting" }),
+  );
+  const details = screen.getByRole("dialog", { name: "RLPokemon Meeting" });
+  expect(
+    within(details).getByRole("link", { name: /^Code on GitHub/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/carletonai/pokemon-battle-trainer",
+  );
 });
 
 test("shows a meeting that changed room and time as it was that week", async () => {
