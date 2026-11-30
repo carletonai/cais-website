@@ -218,6 +218,44 @@ test("marks reading week on each of its days, and the weekly meeting skips it", 
   expect(details).toHaveTextContent("No classes at Carleton");
 });
 
+test("marks exams on each of their days, without skipping meetings that run into them", async () => {
+  const exams: Break = {
+    id: "fall-exams-2026",
+    name: "Final Exams",
+    date: "2026-12-12",
+    endDate: "2026-12-23",
+    exams: true,
+  };
+  // A Sunday meeting that runs into exams and stops on the 13th.
+  const sunday: Meeting = {
+    ...execMeeting,
+    id: "bbuav",
+    title: "BBUAV Meeting",
+    date: "2026-09-27",
+    until: "2026-12-13",
+  };
+  const user = setup([sunday], [exams]);
+
+  for (let i = 0; i < 3; i++) {
+    await user.click(screen.getByRole("button", { name: "Next month" }));
+  }
+  for (const day of [12, 13, 18, 23]) {
+    expect(within(dayCell(day)).getByText("Final Exams")).toBeInTheDocument();
+  }
+  expect(within(dayCell(24)).queryByText("Final Exams")).toBeNull();
+  expect(within(dayCell(13)).getByText("BBUAV Meeting")).toBeInTheDocument();
+  expect(within(dayCell(20)).queryByText("BBUAV Meeting")).toBeNull();
+
+  const list = screen.getByRole("list", { name: "Breaks and exams" });
+  expect(list).toHaveTextContent("Final Exams");
+  expect(list).toHaveTextContent("Sat, Dec 12 – Wed, Dec 23");
+  expect(list).not.toHaveTextContent("meetings take the week off");
+  await user.click(within(list).getByRole("button"));
+  const details = screen.getByRole("dialog", { name: "Final Exams" });
+  expect(details).toHaveTextContent("Sat, Dec 12 – Wed, Dec 23, 2026");
+  expect(details).toHaveTextContent("Final exams at Carleton.");
+});
+
 test("summarises a meeting once rather than listing it as an event", async () => {
   const user = setup([execMeeting]);
 

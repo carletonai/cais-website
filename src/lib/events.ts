@@ -377,6 +377,12 @@ export type Break = {
   date: string;
   /** Last day, YYYY-MM-DD. */
   endDate: string;
+  /**
+   * An exam period rather than a break: marked on the calendar the same way,
+   * but weekly meetings do not skip it. Each meeting that stops for exams
+   * says so with its own `until`, since some keep going into them.
+   */
+  exams?: boolean;
 };
 
 /** Whether `day`, a local-midnight date, falls within the break. */
@@ -385,7 +391,8 @@ export const duringBreak = (termBreak: Break, day: Date) =>
 
 /**
  * Whether the meeting takes place on `day`, a local-midnight date. A weekly
- * meeting skips the days of `breaks`; a one-off meeting keeps its date.
+ * meeting skips the days of `breaks`, except exam periods; a one-off meeting
+ * keeps its date.
  */
 export const meetsOn = (
   meeting: Meeting,
@@ -398,7 +405,9 @@ export const meetsOn = (
 
   return meeting.weekly
     ? day.getDay() === first.getDay() &&
-        !breaks.some((termBreak) => duringBreak(termBreak, day))
+        !breaks.some(
+          (termBreak) => !termBreak.exams && duringBreak(termBreak, day),
+        )
     : day.getTime() === first.getTime();
 };
 

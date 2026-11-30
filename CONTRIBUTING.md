@@ -271,16 +271,16 @@ anything else. The file only points at events, so a workshop is added to
 
 The tests check that every id exists, is a workshop, and appears once.
 
-## Weekly meetings and reading weeks
+## Weekly meetings, reading weeks and exams
 
-The weekly exec meeting and the project meetings (RLPokemon, NFL GM AI,
-BBUAV, AI Notetaker) come from `src/data/meetings.json`: the `date` of the
-first meeting, its `time` and room (`location`, or "Online"), and
-`weekly: true` to repeat it on that weekday (an `until` date stops it, for
-instance when a project wraps up). A project meeting can add a `link` to the
-project's code, which its details on the calendar link to. They show on the
-events calendar only, never as event cards, listed through the week from
-Sunday.
+The exec meeting and the project meetings (RLPokemon, NFL GM AI, BBUAV, AI
+Notetaker) come from `src/data/meetings.json`: the `date` of the first
+meeting, its `time` and room (`location`, or "Online"), and `weekly: true` to
+repeat it on that weekday. An `until` date stops it, for the end of term or
+when a project wraps up; a meeting left with a single date drops `weekly`. A
+project meeting can add a `link` to the project's code, which its details on
+the calendar link to. They show on the events calendar only, never as event
+cards, listed through the week from Sunday.
 
 When the meeting changes room, time or day, keep the past weeks as they were:
 give the current entry an `until` on its last meeting, and add a new entry
@@ -292,8 +292,11 @@ entries run at once or a one-off falls on a day it already meets.
 
 Reading weeks come from `src/data/breaks.json`, one entry per break: an
 `id`, a `name`, and its first and last day as `date` and `endDate`. The
-calendar marks each of those days, and weekly meetings skip them. Carleton
-sets the dates each year, so add each term's reading week once they are
+calendar marks each of those days, and weekly meetings skip them. Exam
+periods go in the same file with `"exams": true`: the calendar marks them
+the same way, but meetings do not skip them, since some keep going into
+exams; each meeting that stops for exams gets its own `until`. Carleton sets
+the dates each year, so add each term's reading week and exams once they are
 published.
 
 ## Mailing list

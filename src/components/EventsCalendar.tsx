@@ -549,7 +549,14 @@ export function EventsCalendar({
         )}
 
         {monthBreaks.length > 0 && (
-          <ul aria-label="Breaks" className="space-y-2">
+          <ul
+            aria-label={
+              monthBreaks.some((termBreak) => termBreak.exams)
+                ? "Breaks and exams"
+                : "Breaks"
+            }
+            className="space-y-2"
+          >
             {monthBreaks.map((termBreak) => (
               <li key={termBreak.id}>
                 <button
@@ -561,7 +568,9 @@ export function EventsCalendar({
                     {termBreak.name}
                   </span>
                   <span>{formatDateRange(termBreak)}</span>
-                  <span>No classes; meetings take the week off</span>
+                  {!termBreak.exams && (
+                    <span>No classes; meetings take the week off</span>
+                  )}
                 </button>
               </li>
             ))}

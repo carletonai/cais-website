@@ -165,7 +165,7 @@ const HolidayDetails = ({ holiday }: { holiday: Holiday }) => (
 const BreakDetails = ({ termBreak }: { termBreak: Break }) => (
   <>
     <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-      Break
+      {termBreak.exams ? "Exams" : "Break"}
     </p>
     <DialogTitle className="pr-10 text-xl leading-snug">
       {termBreak.name}
@@ -176,7 +176,9 @@ const BreakDetails = ({ termBreak }: { termBreak: Break }) => (
       </Fact>
     </ul>
     <DialogDescription className="mt-3 text-sm text-muted-foreground">
-      No classes at Carleton, and weekly club meetings take the week off.
+      {termBreak.exams
+        ? "Final exams at Carleton."
+        : "No classes at Carleton, and weekly club meetings take the week off."}
     </DialogDescription>
   </>
 );

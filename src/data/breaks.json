@@ -5,6 +5,13 @@
       "name": "Reading Week",
       "date": "2026-10-26",
       "endDate": "2026-10-30"
+    },
+    {
+      "id": "fall-exams-2026",
+      "name": "Final Exams",
+      "date": "2026-12-12",
+      "endDate": "2026-12-23",
+      "exams": true
     }
   ]
 }

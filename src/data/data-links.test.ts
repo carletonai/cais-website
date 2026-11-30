@@ -50,8 +50,9 @@ describe("events", () => {
 });
 
 describe("breaks", () => {
-  // Reading weeks are marked on the events calendar, and weekly meetings skip
-  // them, from their first day to their last (CONTRIBUTING).
+  // Reading weeks and exam periods are marked on the events calendar, from
+  // their first day to their last; weekly meetings skip reading weeks
+  // (CONTRIBUTING).
   it("gives every break a unique id and a first and last day", () => {
     const ids = breaks.breaks.map((termBreak) => termBreak.id);
     expect(new Set(ids).size).toBe(ids.length);
