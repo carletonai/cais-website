@@ -189,6 +189,10 @@ test("stops a weekly meeting after its last date", async () => {
   await user.click(screen.getByRole("button", { name: "Next month" }));
   expect(within(dayCell(13)).getByText("Exec Meeting")).toBeInTheDocument();
   expect(within(dayCell(20)).queryByText("Exec Meeting")).toBeNull();
+  // The list says it stops partway through the month.
+  expect(
+    screen.getByText("Tuesdays until Oct 13").closest("li"),
+  ).toHaveTextContent("Exec Meeting");
 });
 
 test("marks reading week on each of its days, and the weekly meeting skips it", async () => {
@@ -217,9 +221,10 @@ test("marks reading week on each of its days, and the weekly meeting skips it", 
 test("summarises a meeting once rather than listing it as an event", async () => {
   const user = setup([execMeeting]);
 
-  expect(screen.getByText("Tuesdays").closest("li")).toHaveTextContent(
-    "Exec Meeting",
-  );
+  // It starts this month, and says from when.
+  expect(
+    screen.getByText("Tuesdays from Sep 22").closest("li"),
+  ).toHaveTextContent("Exec Meeting");
 
   // October has meetings but no events, and says so.
   await user.click(screen.getByRole("button", { name: "Next month" }));
@@ -319,8 +324,9 @@ test("shows a meeting that changed room and time as it was that week", async () 
 
   // September: once a week at 7:30 in Richcraft, and its details say when
   // that ended.
-  expect(screen.getAllByText("Tuesdays")).toHaveLength(1);
-  const septemberRow = screen.getByText("Tuesdays").closest("li");
+  expect(screen.getAllByText(/^Tuesdays/)).toHaveLength(1);
+  // It started on the 22nd and stopped on the month's last Tuesday.
+  const septemberRow = screen.getByText("Tuesdays from Sep 22").closest("li");
   expect(septemberRow).toHaveTextContent("7:30–8:00 PM");
   expect(septemberRow).toHaveTextContent("Richcraft Hall 3228");
   await user.click(
@@ -336,7 +342,8 @@ test("shows a meeting that changed room and time as it was that week", async () 
 
   // October: once a week at 5:30 in MacOdrum Library, never both at once.
   await user.click(screen.getByRole("button", { name: "Next month" }));
-  expect(screen.getAllByText("Tuesdays")).toHaveLength(1);
+  expect(screen.getAllByText(/^Tuesdays/)).toHaveLength(1);
+  // From October's first Tuesday on: every week of the month, so no "from".
   const octoberRow = screen.getByText("Tuesdays").closest("li");
   expect(octoberRow).toHaveTextContent("5:30–6:00 PM");
   expect(octoberRow).toHaveTextContent("MacOdrum Library");

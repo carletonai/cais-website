@@ -179,6 +179,26 @@ export function EventsCalendar({
   const monthMeetings = meetings
     .filter((meeting) => days.some((day) => meetsOn(meeting, day, breaks)))
     .sort(byWeekday);
+
+  // A weekly meeting that misses some of the month's weeks, because it starts
+  // or stops partway through, says so in the list ("Mondays from Nov 30",
+  // "Tuesdays until Dec 1") rather than reading as if it met every week. One
+  // that starts on the month's first such weekday, or stops on its last,
+  // misses none and says nothing.
+  const shortDay = (day: Date) => `${MONTHS[day.getMonth()]} ${day.getDate()}`;
+  const weeksInMonth = (meeting: Meeting) => {
+    const first = eventDate(meeting);
+    const last = meeting.until ? eventDate({ date: meeting.until }) : null;
+    const startsLate = first > monthStart && first.getDate() > 7;
+    const stopsEarly =
+      last !== null &&
+      last < monthEnd &&
+      last.getDate() + 7 <= monthEnd.getDate();
+    return [
+      startsLate ? ` from ${shortDay(first)}` : "",
+      stopsEarly ? ` until ${shortDay(last)}` : "",
+    ].join("");
+  };
   const monthHolidays = holidaysInMonth(year, monthIndex + 1);
   const monthBreaks = breaks.filter((termBreak) =>
     days.some((day) => duringBreak(termBreak, day)),
@@ -485,7 +505,7 @@ export function EventsCalendar({
                   </span>
                   <span>
                     {meeting.weekly
-                      ? `${WEEKDAYS[eventDate(meeting).getDay()][1]}s`
+                      ? `${WEEKDAYS[eventDate(meeting).getDay()][1]}s${weeksInMonth(meeting)}`
                       : formatEventDate(meeting.date)}
                   </span>
                   <span className="inline-flex items-center gap-1">
