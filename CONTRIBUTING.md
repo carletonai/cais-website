@@ -59,11 +59,15 @@ Open [http://localhost:5173](http://localhost:5173) with your browser to see the
   - Jest for testing
 
 - **Forced dependency versions**:
-  - `pnpm.overrides` in `package.json` lifts glob to 14.0.2+ and minimatch
-    to 11.0.1+, the first releases patched for GHSA-3g3m-2fjr-6pw4 and
+  - `pnpm.overrides` in `package.json` lifts glob to 14.0.6+ and minimatch
+    to 11.0.1+: glob 14.0.6 is the first release patched for both
+    GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c, and minimatch 11.0.1 for
     GHSA-g3hv-75wg-m249. Jest, babel-plugin-istanbul's test-exclude, ESLint
-    and typescript-eslint still ask for older majors. Drop each override once
-    those packages require the patched versions themselves.
+    and typescript-eslint still ask for older versions. Dependabot cannot
+    update a package an override pins, so a new advisory for glob or
+    minimatch shows up as an alert with no pull request: raise the override
+    by hand. Drop each override once those packages require the patched
+    versions themselves.
   - `@istanbuljs/load-nyc-config>js-yaml` gives babel-plugin-istanbul's
     config loader the js-yaml 4.3.2 that `@eslint/eslintrc` and cosmiconfig
     already use, in place of the ^3.13.1 it asks for, so the lockfile holds
