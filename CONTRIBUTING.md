@@ -69,6 +69,12 @@ Open [http://localhost:5173](http://localhost:5173) with your browser to see the
     require the patched versions themselves. glob also bundles its own copy
     of minimatch, which neither the override nor Dependabot sees; it only
     ever matches this repository's own Jest config.
+  - The same overrides lift parse5 to 8.1.1+, the first release patched for
+    GHSA-wp8c-jm64-5g84. jest-environment-jsdom's jsdom 26 and `@types/jsdom`
+    still ask for parse5 7, which has no patched release. parse5 8 ships only
+    ES modules, which jsdom can `require()` on the Node versions `engines`
+    allows. Only the tests' own markup goes through it. Drop the override
+    once jest-environment-jsdom moves to a jsdom that asks for parse5 8.
   - `@istanbuljs/load-nyc-config>js-yaml` gives babel-plugin-istanbul's
     config loader the js-yaml 4.3.2 that `@eslint/eslintrc` and cosmiconfig
     already use, in place of the ^3.13.1 it asks for, so the lockfile holds
