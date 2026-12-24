@@ -19,7 +19,6 @@ export {
   eventWindow,
   formatDateRange,
   formatEventDate,
-  formatShortDate,
   formatTimeRange,
   formatWhen,
   weekdayOf,
@@ -162,11 +161,6 @@ export const clubToday = (now: Date) => {
   return `${part.year}-${part.month}-${part.day}`;
 };
 
-/** The academic year it is now in Ottawa: "This year" on /events and the cards.
- *  Not the UTC date, which is already tomorrow for four hours each evening. */
-export const seasonNow = (now: Date = new Date()) =>
-  academicYear({ date: clubToday(now) });
-
 const dayNumber = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
   return Date.UTC(y, m - 1, d) / 86_400_000;
@@ -270,7 +264,7 @@ export interface ResourceLink {
 }
 
 /**
- * The 600px-wide copy of a poster kept beside it for cards, where the full
+ * The 600px-wide copy of a poster kept beside it for small pictures, where the full
  * file (over 1,000px wide, 100-200 KB) would be shown at about 160px.
  */
 export const posterThumb = (poster: string) =>
@@ -287,7 +281,7 @@ const host = (href: string) => {
   }
 };
 
-/** An event's links worth showing on its card, labelled by where they go. */
+/** An event's links worth showing, labelled by where they go. */
 export const resourceLinks = (event: ClubEvent): ResourceLink[] => {
   const links: ResourceLink[] = [];
   if (event.materials) {
@@ -322,22 +316,14 @@ export const resourceLinks = (event: ClubEvent): ResourceLink[] => {
 };
 
 /**
- * The Instagram post an event was announced in. Only its own page links it:
- * on cards it would crowd out the code and recordings people come back for.
+ * The Instagram post an event was announced in. Only its own page links it.
  */
 export const postLink = (event: ClubEvent): ResourceLink | null =>
   event.instagram
     ? { kind: "post", href: event.instagram, label: "Instagram post" }
     : null;
 
-/** Past events whose code or recording is online, newest first. */
-export const eventsWithResources = (
-  events: readonly ClubEvent[],
-  now: Date = new Date(),
-) =>
-  pastEvents(events, now).filter((event) => event.materials || event.recording);
-
-/** Numbers the data can back, for the home page and the terminal. */
+/** Numbers the data can back, for the terminal. */
 export const clubNumbers = (events: readonly ClubEvent[] = allEvents) => ({
   events: events.length,
   since: Math.min(...events.map((event) => Number(event.date.slice(0, 4)))),
@@ -348,8 +334,8 @@ export const clubNumbers = (events: readonly ClubEvent[] = allEvents) => ({
 
 /**
  * Calendar-only entries from meetings.json, like the exec meeting and the
- * weekly project meetings: they show on the events calendar but never as an
- * event card, on the home page, or in the resources terminal.
+ * weekly project meetings: they show on the events calendar but never in the
+ * lists of events, on the home page, or in the resources terminal.
  */
 export type Meeting = {
   id: string;

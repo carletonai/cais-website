@@ -94,3 +94,11 @@ test("sends unknown events to the events page", () => {
   renderAt("/events/999-nothing");
   expect(screen.getByTestId("path")).toHaveTextContent(/^\/events$/);
 });
+
+test("dates related past events with their year", () => {
+  renderAt("/events/15-cusa-club-expo");
+  const related = screen.getByRole("region", { name: "More like this" });
+  for (const date of related.querySelectorAll("time")) {
+    expect(date).toHaveTextContent(/, 20\d\d$/);
+  }
+});

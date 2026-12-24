@@ -4,7 +4,7 @@
   "redirects": [
     {
       "source": "/about{/}?",
-      "destination": "/#about",
+      "destination": "/",
       "permanent": true
     },
     {

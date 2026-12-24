@@ -1,13 +1,5 @@
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "react-router";
-import {
-  ArrowRightIcon,
-  CalendarIcon,
-  ClockIcon,
-  CodeIcon,
-  MapPinIcon,
-  RepeatIcon,
-} from "lucide-react";
 import { EventMeta } from "@/components/events/EventMeta";
 import { ResourceLinks, RsvpButton } from "@/components/events/EventLinks";
 import { Button } from "@/components/ui/button";
@@ -23,7 +15,6 @@ import {
   type Meeting,
   eventDate,
   eventPath,
-  eventStatus,
   formatDateRange,
   formatTimeRange,
 } from "@/lib/events";
@@ -51,42 +42,26 @@ type CalendarEntryDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const Fact = ({
-  icon: Icon,
-  children,
-}: {
-  icon: typeof ClockIcon;
-  children: ReactNode;
-}) => (
-  <li className="flex items-start gap-2">
-    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-    <span>{children}</span>
-  </li>
-);
-
 const EventDetails = ({ event }: { event: ClubEvent }) => {
   const now = new Date();
-  const status = eventStatus(event, now);
 
   return (
     <>
-      <p className="label-mono mb-3 text-muted-foreground">
-        <span className="text-primary">{event.type}</span> · {status.label}
-      </p>
       <DialogTitle className="pr-10 text-2xl leading-tight">
         {event.title}
       </DialogTitle>
-      <EventMeta event={event} on="card" withYear className="mt-4" />
+      <EventMeta
+        event={event}
+        withYear
+        className="mt-3 text-muted-foreground"
+      />
       <DialogDescription className="mt-4 text-base text-foreground">
         {event.description}
       </DialogDescription>
       <div className="mt-5 flex flex-wrap gap-2">
         <RsvpButton event={event} now={now} />
         <Button asChild variant="outline" size="sm">
-          <Link to={eventPath(event)}>
-            Full details
-            <ArrowRightIcon aria-hidden="true" />
-          </Link>
+          <Link to={eventPath(event)}>Full details</Link>
         </Button>
       </div>
       <ResourceLinks event={event} className="mt-3" />
@@ -105,30 +80,24 @@ const MeetingDetails = ({
 
   return (
     <>
-      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Meeting
-      </p>
       <DialogTitle className="pr-10 text-xl leading-snug">
         {meeting.title}
       </DialogTitle>
       <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-        {(date || !meeting.weekly) && (
-          <Fact icon={CalendarIcon}>{longDate.format(date ?? first)}</Fact>
-        )}
+        {(date || !meeting.weekly) && <li>{longDate.format(date ?? first)}</li>}
         {meeting.weekly && (
-          <Fact icon={RepeatIcon}>
+          <li>
             Every {weekday.format(first)}
             {meeting.until &&
               `, until ${longDate.format(eventDate({ date: meeting.until }))}`}
-          </Fact>
+          </li>
         )}
-        <Fact icon={ClockIcon}>{formatTimeRange(meeting.time)}</Fact>
-        <Fact icon={MapPinIcon}>{meeting.location}</Fact>
+        <li>{formatTimeRange(meeting.time)}</li>
+        <li>{meeting.location}</li>
       </ul>
       {meeting.link && (
         <Button asChild variant="outline" size="sm" className="mt-4">
           <a href={meeting.link} target="_blank" rel="noopener noreferrer">
-            <CodeIcon aria-hidden="true" />
             {meeting.link.startsWith("https://github.com/")
               ? "Code on GitHub"
               : "Project page"}
@@ -145,14 +114,11 @@ const MeetingDetails = ({
 
 const HolidayDetails = ({ holiday }: { holiday: Holiday }) => (
   <>
-    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-      Holiday
-    </p>
     <DialogTitle className="pr-10 text-xl leading-snug">
       {holiday.name}
     </DialogTitle>
     <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-      <Fact icon={CalendarIcon}>{longDate.format(eventDate(holiday))}</Fact>
+      <li>{longDate.format(eventDate(holiday))}</li>
     </ul>
     <DialogDescription className="mt-3 text-sm text-muted-foreground">
       {holiday.scope === "Ontario"
@@ -164,16 +130,11 @@ const HolidayDetails = ({ holiday }: { holiday: Holiday }) => (
 
 const BreakDetails = ({ termBreak }: { termBreak: Break }) => (
   <>
-    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-      {termBreak.exams ? "Exams" : "Break"}
-    </p>
     <DialogTitle className="pr-10 text-xl leading-snug">
       {termBreak.name}
     </DialogTitle>
     <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-      <Fact icon={CalendarIcon}>
-        {formatDateRange(termBreak, { year: true })}
-      </Fact>
+      <li>{formatDateRange(termBreak, { year: true })}</li>
     </ul>
     <DialogDescription className="mt-3 text-sm text-muted-foreground">
       {termBreak.exams

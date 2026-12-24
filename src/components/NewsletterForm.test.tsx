@@ -15,7 +15,7 @@ test("posts the address straight to Buttondown, with where it came from", () => 
   expect(email).toHaveAttribute("type", "email");
   expect(email).toHaveAttribute("name", "email");
   expect(email).toBeRequired();
-  expect(email).toHaveAccessibleDescription(/a few emails a year/);
+  expect(email).toHaveAccessibleDescription(/a few emails a year/i);
 
   expect(form.querySelector('input[name="tag"]')).toHaveValue("website");
   expect(screen.getByRole("button", { name: "Subscribe" })).toHaveAttribute(

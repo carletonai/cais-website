@@ -124,7 +124,7 @@ in the browser produces exactly what it produced at build time:
 - Read the time with `useNow()`, never `new Date()` while rendering. The page
   clock starts at the build time and catches up to the real time right after
   the page loads.
-- Words relative to now ("In 3 days", "Happening now") and countdowns wait for
+- Words relative to now ("Happening now") wait for
   `useClockSettled()`: until then the page shows the date instead, since HTML
   built days ago would get them wrong. Something that should not move once
   the page is open (the calendar's opening month) reads `useOpenedAt()`.
@@ -155,9 +155,9 @@ for large text (>=24px, or >=18.66px bold). The one exception is the brand-red
 text colour (`primary`), which is held to **AA** (4.5:1, 3:1 large): no red that
 still looks red can reach 7:1 on the site's near-black background.
 
-Text sits on gradient washes (the headers' glow, the footer) and two surfaces
-(ink and cream "paper"), so contrast cannot be checked by reading Tailwind
-classes. `pnpm test:contrast` measures it from rendered pixels instead — with
+The same colours sit on several surfaces (the page, pop-ups, buttons, hover
+fills), so reading Tailwind classes is not enough to know the contrast.
+`pnpm test:contrast` measures it from rendered pixels instead: with
 artwork (SVG, images, video, canvas) hidden, it screenshots each screenful
 twice (once as is, once with glyphs made transparent), diffs the two to find
 the pixels each glyph covers, and evaluates the specified text colour against
@@ -173,27 +173,36 @@ It needs Playwright's chromium (`npx playwright install chromium`); set
 `PLAYWRIGHT_CHROMIUM_PATH` to reuse a browser you already have. The script exits
 non-zero when anything fails, so it can gate CI.
 
-On a cream `data-surface="paper"` section the same token names are re-scoped
-(src/app/globals.css), and `primary` is dark enough there to clear 7:1. Keep
-text off the red rings: the audit hides SVG artwork, so it cannot see them.
+Two reds keep this working, and they are not interchangeable:
 
-Three colour roles keep this working, and they are not interchangeable:
+- `primary` is the brand red as **ink**: lifted just enough to clear 4.5:1 on
+  every surface. Use it for text and dots.
+- `brand` is the brand red as a **fill**: solid buttons and events on the
+  calendar. It is dark enough that white on top of it clears 7:1. A saturated
+  red cannot do both jobs at once on a near-black ground.
 
-- `primary` is the brand red as **ink**: the buttons' hue, lifted just enough to
-  clear 4.5:1 on every surface. Use it for text and icons.
-- `brand` is the brand red as a **fill** — solid buttons. It is dark enough that
-  white on top of it clears 7:1. A saturated red cannot do both jobs at once on
-  a near-black ground.
-- `mark` is the posters' red for rings and bullets: graphics only, never text.
+Putting text on `bg-primary` is what makes pages unreadable.
 
-Putting text on `bg-primary` or `mark` is what makes pages unreadable.
+## Keeping it simple
+
+The site is deliberately plain, so that a page can be taken in at a glance.
+When adding something:
+
+- Say it once. A heading does not need a label above it or a sentence under it
+  repeating it.
+- Use a list of rows between thin lines (`rowsClass` in
+  `src/components/brand/Section.tsx`), not boxes or cards.
+- Red is for the one main button on a page and for events on the calendar.
+- Two typefaces, in normal sentence case: Space Grotesk for headings, Inter for
+  the rest. IBM Plex Mono is for the CAIS Terminal only.
+- One sentence per project, and no more than the menu's four links at the top.
 
 ## Adding an event
 
 Events live in `src/data/events.json`; the newest go at the end.
 
 - `time`: write `"6:00 PM - 7:00 PM"` (or a start time alone, `"6:00 PM"`). The
-  site turns that into exact Ottawa times for countdowns, "happening now", and
+  site turns that into exact Ottawa times for "happening now" and
   calendar files. Anything else (`""`, `"TBA"`) is shown as written and treated
   as an all-day event.
 - `endDate`: only for events that run over several days (a competition, a
@@ -210,8 +219,8 @@ Events live in `src/data/events.json`; the newest go at the end.
 - `poster`: put the image in `public/assets/events/` (about 1236px wide, JPEG),
   and record its pixel size as `posterWidth` and `posterHeight` so the page
   can hold its space while it loads; the build fails if they are missing or
-  wrong. Save a 600px-wide copy beside it as `<name>-600.jpg` for the event
-  cards (the tests check it is there), for example with
+  wrong. Save a 600px-wide copy beside it as `<name>-600.jpg` for the home
+  page (the tests check it is there), for example with
   `convert poster.jpg -resize 600x -quality 82 -strip poster-600.jpg`.
   Images must be on this site: the production CSP blocks any other origin.
 - `photos`: pictures from the event itself, shown in a grid under its page.
@@ -222,7 +231,7 @@ Events live in `src/data/events.json`; the newest go at the end.
 - `instagram`: the post the event was announced in, linked from its page. The
   Instagram sync fills it in, and skips any post an event already links.
 - `rsvpLink`, `materials`, `recording`, `page`: https links. They show up on the
-  event's card and page with labels like "Code on GitHub" or "Register on Luma".
+  event's page with labels like "Code on GitHub" or "Register on Luma".
 
 The build writes a page, a link preview (using the poster) and an `.ics` file
 for every event, plus `/events.ics`, the calendar people subscribe to.
@@ -250,7 +259,7 @@ issue.
 - Pasting the Instagram caption as the description is fine: the time, place
   and RSVP link are read from it when their own fields are blank, and its
   date, time, place and link lines, hashtags and emoji are kept off the
-  card. Dates may be written out ("October 9"), but not as "Friday" or
+  page. Dates may be written out ("October 9"), but not as "Friday" or
   "next week", which would mean something else on a later edit.
 - Only public members of the carletonai organization and collaborators on
   the repository start a draft; anyone else gets a thank-you comment and an
@@ -271,9 +280,7 @@ token; the form needs none.
 ## Workshop series
 
 `src/data/curriculum.json` groups workshops into the series they ran in. A
-session's page says which one it is part of ("Part 3 of AI foundations (Fall
-2026)"), and a past session suggests the series' other sessions before
-anything else. The file only points at events, so a workshop is added to
+past session's page suggests the series' other sessions before anything else. The file only points at events, so a workshop is added to
 `events.json` first (above) and then placed in its series.
 
 - `series`: newest first. Each has an `id`, `title`, `season` ("Fall 2026",
@@ -290,8 +297,8 @@ meeting, its `time` and room (`location`, or "Online"), and `weekly: true` to
 repeat it on that weekday. An `until` date stops it, for the end of term or
 when a project wraps up; a meeting left with a single date drops `weekly`. A
 project meeting can add a `link` to the project's code, which its details on
-the calendar link to. They show on the events calendar only, never as event
-cards, listed through the week from Sunday.
+the calendar link to. They show on the events calendar only, never in the
+lists of events.
 
 When the meeting changes room, time or day, keep the past weeks as they were:
 give the current entry an `until` on its last meeting, and add a new entry
@@ -312,7 +319,7 @@ published.
 
 ## Mailing list
 
-The email field in the home page's "Get involved" section subscribes people
+The email field on the Contact page subscribes people
 to a [Buttondown](https://buttondown.com) newsletter. It is a plain form
 posting to Buttondown, which sends the confirmation email and hosts the
 archive and unsubscribe links, so the site keeps no addresses and needs no
@@ -328,13 +335,12 @@ key. Setting it up:
 
 ## Discord presence
 
-The same section shows "42 online now · 1,200 members on Discord", read from
-Discord's public invite API (`DISCORD_PRESENCE_URL` in `src/lib/links.ts`),
+The Discord row on the Contact page adds ", 42 online now", read from Discord's public invite API (`DISCORD_PRESENCE_URL` in `src/lib/links.ts`),
 which describes a server to anyone holding an invite link and needs no key.
 The invite must stay valid: if it is ever revoked and replaced, update
 `DISCORD_INVITE` there. The answer is kept for five minutes in the browser,
-and if Discord does not answer the line is simply left out. The counts are
-fetched after the page loads and are never in the prerendered HTML.
+and if Discord does not answer the count is simply left out. It is fetched
+after the page loads and is never in the prerendered HTML.
 
 ## Instagram sync
 
@@ -404,7 +410,8 @@ Organizations the club has worked with are listed on the home page from
 e.g. "Carleton Computer Science Society (CCSS)"), a one-line `blurb` saying
 what you did together, the `url` to link to (or `null`), and a square `logo`
 under `public/assets/partners/` (WebP, about 192px; or `null` to show the
-acronym or initials until there is one).
+acronym or initials until there is one). The home page shows the logo alone,
+linked; the `blurb` is kept in the file for the record.
 
 ## Contributing
 
@@ -430,15 +437,14 @@ public/           # Static files: posters, brand assets, the constitution, 404.h
 
 ### Pages Description
 
-- **Home (/)**: Landing page with CAIS's mission, an About section (`/#about`), and upcoming and past events
-- **Events (/events)**: The events calendar first, then upcoming events and past events, filterable by type and tag
+- **Home (/)**: What the club is, the next event, the last three events with posters, and partners
+- **Events (/events)**: The events calendar first, then upcoming events, then past events by year
 - **Event pages (/events/<id>-<title>)**: One page per event, with its poster as the link preview and calendar files
-- **Projects (/projects)**: Showcase of current and past projects
-- **CAIS Terminal (/resources)**: An interactive terminal with the club's links, events, projects and learning resources
-- **Governance (/governance)**: How the club is run; the landing page of the Team tab
-- **Current Team (/team)**: This year's executive team
-- **Past Teams (/team/past)**: Previous executive teams, year by year
-- **Contact (/contact)**: Get in touch with CAIS
+- **Projects (/projects)**: What the club is working on, past projects and hackathon winners
+- **Team (/team)**: This year's executive team
+- **Contact (/contact)**: Where to find CAIS, and the email sign-up
+- **Past teams (/team/past)** and **Governance (/governance)**: Linked from the footer
+- **CAIS Terminal (/resources)**: An interactive terminal with the club's links, events, projects and learning resources, linked from its project
 
 ### Brand assets
 

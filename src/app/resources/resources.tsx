@@ -334,7 +334,7 @@ const GAMES = {
   tic: "Tic Tac Toe vs AI (coming soon)",
 };
 
-/** Counted from the site's own data, like the home page: events that have
+/** Counted from the site's own data: events that have
  *  happened, so every number is one we can stand behind. */
 const PAST = pastEvents(allEvents);
 const STATS = {
@@ -1343,16 +1343,10 @@ ${event.rsvpLink ? `\nRSVP Link: ${event.rsvpLink}` : ""}
 
       <div className="container mx-auto px-4 py-12 relative z-10">
         <div className="mx-auto max-w-4xl">
-          <p className="label-mono text-muted-foreground">
-            Carleton AI Society <span aria-hidden="true">/</span>{" "}
-            <span className="text-primary">Resources</span>
-          </p>
-          <h1 className="font-display mt-3 text-[clamp(2rem,1.4rem+3vw,3.5rem)] leading-none">
-            CAIS Terminal
-          </h1>
+          <h1 className="text-4xl sm:text-5xl">CAIS Terminal</h1>
           <p className="mt-3 text-muted-foreground">
-            Learning resources, events and club links, one command away. Type{" "}
-            <code className="font-mono text-foreground">help</code> to start.
+            Type <code className="font-mono text-foreground">help</code> to
+            start.
           </p>
         </div>
 

@@ -36,12 +36,24 @@ test("leads with the RSVP when the event takes them", () => {
   at("2026-10-10T12:00:00-04:00");
   renderTicket([meetup]);
   const ticket = screen.getByRole("article");
-  expect(ticket).toHaveTextContent("Next up · In 7 days");
+  expect(
+    screen.getByRole("heading", { name: "Next event" }),
+  ).toBeInTheDocument();
+  expect(ticket).toHaveTextContent("Sat, Oct 17");
+  expect(ticket).toHaveTextContent("6:00–10:00 PM");
+  expect(ticket).toHaveTextContent("Nicol Building");
   expect(
     within(ticket).getByRole("link", { name: /Register on Luma/ }),
   ).toHaveAttribute("href", "https://luma.com/phs5tofz");
+  // One thing to do, not two: registering comes before saving the date.
+  expect(within(ticket).queryByRole("button")).not.toBeInTheDocument();
+});
+
+test("offers the calendar when there is nothing to register for", () => {
+  at("2026-10-10T12:00:00-04:00");
+  renderTicket([{ ...meetup, rsvpLink: undefined }]);
   expect(
-    within(ticket).getByRole("button", { name: "Add to calendar" }),
+    screen.getByRole("button", { name: "Add to calendar" }),
   ).toBeInTheDocument();
 });
 
@@ -74,18 +86,13 @@ test("draws no poster when the event has none", () => {
 test("says when an event is happening now", () => {
   at("2026-10-17T19:00:00-04:00");
   renderTicket([meetup]);
-  const ticket = screen.getByRole("article");
-  expect(ticket).toHaveTextContent("Happening now · until 10:00 PM");
-  expect(ticket).not.toHaveTextContent(/Starts in/);
+  expect(
+    screen.getByRole("heading", { name: "Happening now" }),
+  ).toBeInTheDocument();
 });
 
-test("moves on once the event is over, and says when nothing is next", () => {
+test("is gone once the event is over and nothing is next", () => {
   at("2026-10-17T22:01:00-04:00");
-  renderTicket([meetup]);
-  expect(
-    screen.getByRole("heading", { name: "Nothing on the calendar yet" }),
-  ).toBeInTheDocument();
-  for (const name of [/Follow on Instagram/, /Join the Discord/]) {
-    expect(screen.getByRole("link", { name })).toBeInTheDocument();
-  }
+  const { container } = renderTicket([meetup]);
+  expect(container).toBeEmptyDOMElement();
 });

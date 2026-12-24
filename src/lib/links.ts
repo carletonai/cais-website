@@ -11,7 +11,7 @@ const DISCORD_INVITE = "gCs3v653de";
 export const DISCORD_URL = `https://discord.gg/${DISCORD_INVITE}`;
 /**
  * Discord describes a server to anyone holding an invite, member and online
- * counts included, with no key: the home page's "42 online now". The
+ * counts included, with no key: the Contact page's "42 online now". The
  * production CSP lets the page ask (connect-src in vercel.json).
  */
 export const DISCORD_PRESENCE_URL = `https://discord.com/api/v10/invites/${DISCORD_INVITE}?with_counts=true`;
@@ -20,7 +20,7 @@ export const EMAIL = "info.carletonai@gmail.com";
 export const CONSTITUTION_URL = "/constitution.pdf";
 
 /**
- * The Buttondown account the home page's email field subscribes people to,
+ * The Buttondown account the Contact page's email field subscribes people to,
  * or null until the club has one: the field is not shown until it is set.
  * Setting it up: CONTRIBUTING.md, "Mailing list".
  */

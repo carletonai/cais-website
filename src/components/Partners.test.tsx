@@ -7,7 +7,7 @@ const escapeRegExp = (text: string) =>
 
 test("names every partner, linking the ones with a site", () => {
   render(<Partners />);
-  const region = screen.getByRole("region", { name: "Who we build with" });
+  const region = screen.getByRole("region", { name: "Partners" });
   const items = within(region).getAllByRole("listitem");
   expect(items).toHaveLength(partners.length);
 
@@ -22,20 +22,23 @@ test("names every partner, linking the ones with a site", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
   for (const partner of partners) {
-    expect(within(region).getByText(partner.name)).toBeInTheDocument();
+    expect(
+      within(region).getByRole("img", { name: partner.name }),
+    ).toBeInTheDocument();
   }
 });
 
 test("shows a logo where there is one and initials where there is not", () => {
   render(<Partners />);
-  const region = screen.getByRole("region", { name: "Who we build with" });
+  const region = screen.getByRole("region", { name: "Partners" });
   const withLogo = partners.filter((partner) => partner.logo);
-  // Logos are decorative: the name is text beside them.
-  expect(region.querySelectorAll("img[alt='']")).toHaveLength(withLogo.length);
+  // The logo is all there is to see, so it carries the name.
+  expect(region.querySelectorAll("img")).toHaveLength(withLogo.length);
+  expect(region.querySelectorAll("img[alt='']")).toHaveLength(0);
   for (const partner of partners.filter((partner) => !partner.logo)) {
     expect(
-      within(region).getByText(partnerInitials(partner.name)),
-    ).toHaveAttribute("aria-hidden", "true");
+      within(region).getByRole("img", { name: partner.name }),
+    ).toHaveTextContent(partnerInitials(partner.name));
   }
 });
 

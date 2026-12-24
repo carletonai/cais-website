@@ -17,8 +17,8 @@
         --background: #0a0b0d;
         --foreground: #f4f4f5;
         --muted: #aeafb6;
-        --primary: hsl(358 100% 62%);
-        --border: #2a2c33;
+        --input: #6e7079;
+        --ring: #77e2f8;
       }
       * {
         box-sizing: border-box;
@@ -43,14 +43,13 @@
       .code {
         margin: 0;
         font-size: clamp(3.5rem, 12vw, 6rem);
-        font-weight: 800;
+        font-weight: 600;
         line-height: 1;
-        color: var(--primary);
       }
       h1 {
         margin: 1rem 0 0;
         font-size: clamp(1.25rem, 4vw, 1.75rem);
-        font-weight: 700;
+        font-weight: 600;
       }
       p {
         margin: 0.75rem auto 0;
@@ -63,8 +62,8 @@
         display: inline-block;
         margin-top: 2rem;
         padding: 0.75rem 1.5rem;
-        border: 1px solid var(--border);
-        border-radius: 0.75rem;
+        border: 1px solid var(--input);
+        border-radius: 999px;
         color: var(--foreground);
         font-weight: 600;
         text-decoration: none;
@@ -72,10 +71,10 @@
       }
       a:hover,
       a:focus-visible {
-        border-color: var(--primary);
+        border-color: var(--foreground);
       }
       a:focus-visible {
-        outline: 2px solid var(--primary);
+        outline: 3px solid var(--ring);
         outline-offset: 2px;
       }
     </style>
@@ -84,10 +83,7 @@
     <main>
       <p class="code">404</p>
       <h1>We couldn&rsquo;t find that page</h1>
-      <p>
-        The link may be out of date, or the page may have moved. Everything else
-        is still where you left it.
-      </p>
+      <p>The link may be out of date, or the page may have moved.</p>
       <a href="/">Back to the homepage</a>
     </main>
   </body>

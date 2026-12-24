@@ -1,5 +1,4 @@
 import { FaLinkedin } from "react-icons/fa";
-import MemberAvatar from "./MemberAvatar";
 
 export interface Member {
   /** A headshot under public/, once one exists. */
@@ -10,46 +9,45 @@ export interface Member {
   linkedinURL?: string;
 }
 
-/** One executive: a ringed monogram (or photo), name, role and LinkedIn. */
-export function MemberCard({ member }: { member: Member }) {
-  return (
-    <li className="flex flex-col items-center rounded-2xl border border-border bg-card p-6 text-center">
-      <MemberAvatar
-        name={member.name}
-        image={member.image}
-        className="size-24 rounded-full border-4 border-mark bg-background object-cover"
-        monogramClassName="font-heading text-3xl font-bold text-foreground"
-      />
-      <h3 className="mt-4 text-lg leading-snug">{member.name}</h3>
-      <p className="label-mono mt-2 text-primary">{member.title}</p>
-      {member.description?.trim() && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {member.description}
-        </p>
-      )}
-      {member.linkedinURL && (
-        <a
-          href={member.linkedinURL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <FaLinkedin aria-hidden="true" className="size-4" />
-          LinkedIn
-          <span className="sr-only">: {member.name} (opens in a new tab)</span>
-        </a>
-      )}
-    </li>
-  );
-}
-
+/** The executives as a list: name, role, LinkedIn. */
 export function MemberGrid({ members }: { members: Member[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid gap-x-12 sm:grid-cols-2">
       {members
         .filter((member) => member.name)
-        .map((member) => (
-          <MemberCard key={member.name + member.title} member={member} />
+        .map(({ name, title, image, linkedinURL }) => (
+          <li
+            key={name + title}
+            className="flex min-h-18 items-center gap-4 border-b border-border py-3"
+          >
+            {image && (
+              <img
+                src={image}
+                alt=""
+                loading="lazy"
+                className="size-12 rounded-full object-cover"
+              />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{name}</span>
+              <span className="block text-sm text-muted-foreground">
+                {title}
+              </span>
+            </span>
+            {linkedinURL && (
+              <a
+                href={linkedinURL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="-mr-3 inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <FaLinkedin aria-hidden="true" className="size-5" />
+                <span className="sr-only">
+                  {name} on LinkedIn (opens in a new tab)
+                </span>
+              </a>
+            )}
+          </li>
         ))}
     </ul>
   );

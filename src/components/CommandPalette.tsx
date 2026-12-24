@@ -50,7 +50,11 @@ const PAGES: Item[] = [
   ["Current Team", "/team", "exec executives people"],
   ["Past Teams", "/team/past", "alumni history"],
   ["Governance", "/governance", "constitution roles elections"],
-  ["Contact", "/contact", "email socials reach"],
+  [
+    "Contact",
+    "/contact",
+    "email socials reach newsletter updates mailing list subscribe",
+  ],
   ["CAIS Terminal", "/resources", "resources learning cli"],
 ].map(([title, href, keywords]) => ({
   id: `page:${href}`,
@@ -124,7 +128,7 @@ const buildItems = (now: Date): Item[] => {
         group: "People" as const,
         title: member.name,
         detail: `${member.title} · ${seasonLabel(team.year)}`,
-        href: "/team/past",
+        href: `/team/past#team-${team.year}`,
         icon: UserIcon,
       })),
     ),
@@ -311,9 +315,6 @@ export default function CommandPalette({
             onKeyDown={onKeyDown}
             className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:block">
-            Esc
-          </kbd>
         </div>
         <div
           ref={listRef}
@@ -326,7 +327,7 @@ export default function CommandPalette({
             <div key={group} role="group" aria-label={group} className="pb-2">
               <p
                 aria-hidden="true"
-                className="label-mono px-3 pb-1 pt-2 text-[0.625rem] text-muted-foreground"
+                className="px-3 pb-1 pt-2 text-xs text-muted-foreground"
               >
                 {group}
               </p>
@@ -349,7 +350,7 @@ export default function CommandPalette({
                   >
                     <Icon
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-primary"
+                      className="size-4 shrink-0 text-muted-foreground"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">
@@ -381,9 +382,6 @@ export default function CommandPalette({
             </p>
           )}
         </div>
-        <p className="hidden border-t border-border px-4 py-2.5 font-mono text-xs text-muted-foreground sm:block">
-          ↑↓ to move · Enter to open · type “/” or Ctrl K anywhere to search
-        </p>
       </DialogContent>
     </Dialog>
   );

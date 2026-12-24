@@ -67,6 +67,9 @@ const setup = (meetings: Meeting[] = [], breaks: Break[] = []) => {
   return user;
 };
 
+/** The list under the grid, which phones read the month from. */
+const monthList = () => screen.getByRole("list", { name: "This month" });
+
 const dayCell = (day: number) =>
   screen
     .getAllByRole("cell")
@@ -92,7 +95,7 @@ test("marks today", () => {
 test("lists the month's events with their time and place", () => {
   setup();
 
-  const agenda = screen.getByText("6:00–8:00 PM").closest("li")!;
+  const agenda = screen.getByText(/6:00–8:00 PM/).closest("li")!;
   expect(agenda).toHaveTextContent("CAIS Icebreaker");
   expect(agenda).toHaveTextContent("Southam Hall 402");
   expect(screen.queryByText("Training an AI Model!")).not.toBeInTheDocument();
@@ -103,9 +106,7 @@ test("pages between months", async () => {
 
   await user.click(screen.getByRole("button", { name: "Next month" }));
   expect(screen.getByRole("heading", { name: "October 2026" })).toBeVisible();
-  expect(
-    screen.getByText("No events scheduled in October 2026."),
-  ).toBeInTheDocument();
+  expect(screen.getByText("No events in October 2026.")).toBeInTheDocument();
 
   for (let i = 0; i < 8; i++) {
     await user.click(screen.getByRole("button", { name: "Previous month" }));
@@ -171,8 +172,8 @@ test("lists weekly meetings through the week, Sunday first, earliest first", asy
     [...within.querySelectorAll("li")].map((li) =>
       li.textContent?.replace(/(Meeting).*/, "$1"),
     );
-  const agenda = screen.getByText("Tuesdays").closest("ul")!;
-  expect(titles(agenda)).toEqual([
+  const agenda = monthList();
+  expect(titles(agenda).filter((title) => title?.endsWith("Meeting"))).toEqual([
     "AI Notetaker Meeting",
     "BBUAV Meeting",
     "RL Pokemon Meeting",
@@ -191,7 +192,7 @@ test("stops a weekly meeting after its last date", async () => {
   expect(within(dayCell(20)).queryByText("Exec Meeting")).toBeNull();
   // The list says it stops partway through the month.
   expect(
-    screen.getByText("Tuesdays until Oct 13").closest("li"),
+    screen.getByText(/^Tuesdays until Oct 13 ·/).closest("li"),
   ).toHaveTextContent("Exec Meeting");
 });
 
@@ -208,8 +209,7 @@ test("marks reading week on each of its days, and the weekly meeting skips it", 
   expect(within(dayCell(20)).getByText("Exec Meeting")).toBeInTheDocument();
   expect(within(dayCell(27)).queryByText("Exec Meeting")).toBeNull();
 
-  const breaks = screen.getByRole("list", { name: "Breaks" });
-  expect(breaks).toHaveTextContent("Reading Week");
+  const breaks = within(monthList()).getByText("Reading Week").closest("li")!;
   expect(breaks).toHaveTextContent("Mon, Oct 26 – Fri, Oct 30");
 
   await user.click(within(breaks).getByRole("button"));
@@ -246,14 +246,13 @@ test("marks exams on each of their days, without skipping meetings that run into
   expect(within(dayCell(13)).getByText("BBUAV Meeting")).toBeInTheDocument();
   expect(within(dayCell(20)).queryByText("BBUAV Meeting")).toBeNull();
 
-  const list = screen.getByRole("list", { name: "Breaks and exams" });
-  expect(list).toHaveTextContent("Final Exams");
+  const list = within(monthList()).getByText("Final Exams").closest("li")!;
   expect(list).toHaveTextContent("Sat, Dec 12 – Wed, Dec 23");
-  expect(list).not.toHaveTextContent("meetings take the week off");
   await user.click(within(list).getByRole("button"));
   const details = screen.getByRole("dialog", { name: "Final Exams" });
   expect(details).toHaveTextContent("Sat, Dec 12 – Wed, Dec 23, 2026");
   expect(details).toHaveTextContent("Final exams at Carleton.");
+  expect(details).not.toHaveTextContent("take the week off");
 });
 
 test("summarises a meeting once rather than listing it as an event", async () => {
@@ -261,48 +260,26 @@ test("summarises a meeting once rather than listing it as an event", async () =>
 
   // It starts this month, and says from when.
   expect(
-    screen.getByText("Tuesdays from Sep 22").closest("li"),
+    screen.getByText(/^Tuesdays from Sep 22 ·/).closest("li"),
   ).toHaveTextContent("Exec Meeting");
 
   // October has meetings but no events, and says so.
   await user.click(screen.getByRole("button", { name: "Next month" }));
-  expect(
-    screen.getByText("No events scheduled in October 2026."),
-  ).toBeInTheDocument();
-  expect(screen.getAllByText("Tuesdays")).toHaveLength(1);
-});
-
-test("jumps straight to any month that has events", async () => {
-  const user = setup();
-
-  const shortcuts = screen.getByRole("navigation", {
-    name: "Months with events",
-  });
-  expect(
-    within(shortcuts).getByRole("button", { name: "Sep 2026, 1 event" }),
-  ).toHaveAttribute("aria-current", "true");
-
-  await user.click(
-    within(shortcuts).getByRole("button", { name: "Feb 2026, 1 event" }),
-  );
-  expect(screen.getByRole("heading", { name: "February 2026" })).toBeVisible();
-  expect(
-    within(dayCell(26)).getByText("Training an AI Model!"),
-  ).toBeInTheDocument();
+  expect(screen.getByText("No events in October 2026.")).toBeInTheDocument();
+  expect(screen.getAllByText(/^Tuesdays ·/)).toHaveLength(1);
 });
 
 test("opens an event's details from its day in the grid", async () => {
   const user = setup();
 
   await user.click(
-    within(dayCell(24)).getByRole("button", { name: "CAIS Icebreaker" }),
+    within(dayCell(24)).getByRole("button", { name: /^CAIS Icebreaker, / }),
   );
 
   const details = screen.getByRole("dialog", { name: "CAIS Icebreaker" });
   expect(details).toHaveTextContent("Thu, Sep 24, 2026");
   expect(details).toHaveTextContent("6:00–8:00 PM");
   expect(details).toHaveTextContent("Southam Hall 402");
-  expect(details).toHaveTextContent("In 2 days");
   expect(
     within(details).getByRole("link", { name: /Full details/ }),
   ).toHaveAttribute("href", "/events/13-cais-icebreaker");
@@ -313,22 +290,23 @@ test("opens an event's details from its day in the grid", async () => {
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(
-    within(dayCell(24)).getByRole("button", { name: "CAIS Icebreaker" }),
+    within(dayCell(24)).getByRole("button", { name: /^CAIS Icebreaker, / }),
   ).toHaveFocus();
 });
 
 test("opens a past event's details from the agenda, without an RSVP", async () => {
   const user = setup();
 
-  await user.click(screen.getByRole("button", { name: "Feb 2026, 1 event" }));
+  for (let i = 0; i < 7; i++) {
+    await user.click(screen.getByRole("button", { name: "Previous month" }));
+  }
   const agendaRow = screen
-    .getByText("Tory Building 210")
+    .getByText(/Tory Building 210/)
     .closest("button") as HTMLElement;
   await user.click(agendaRow);
 
   const details = screen.getByRole("dialog", { name: "Training an AI Model!" });
   expect(details).toHaveTextContent("Thu, Feb 26, 2026");
-  expect(details).toHaveTextContent("Past event");
   expect(
     within(details).queryByRole("link", { name: /RSVP/ }),
   ).not.toBeInTheDocument();
@@ -338,7 +316,7 @@ test("opens a meeting's details for the day that was clicked", async () => {
   const user = setup([execMeeting]);
 
   await user.click(
-    within(dayCell(29)).getByRole("button", { name: "Exec Meeting" }),
+    within(dayCell(29)).getByRole("button", { name: /^Exec Meeting, / }),
   );
 
   const details = screen.getByRole("dialog", { name: "Exec Meeting" });
@@ -363,7 +341,7 @@ test("links a project meeting's code from its details", async () => {
   ]);
 
   await user.click(
-    within(dayCell(28)).getByRole("button", { name: "RL Pokemon Meeting" }),
+    within(dayCell(28)).getByRole("button", { name: /^RL Pokemon Meeting, / }),
   );
   const details = screen.getByRole("dialog", { name: "RL Pokemon Meeting" });
   expect(
@@ -390,11 +368,13 @@ test("shows a meeting that changed room and time as it was that week", async () 
   // that ended.
   expect(screen.getAllByText(/^Tuesdays/)).toHaveLength(1);
   // It started on the 22nd and stopped on the month's last Tuesday.
-  const septemberRow = screen.getByText("Tuesdays from Sep 22").closest("li");
+  const septemberRow = screen
+    .getByText(/^Tuesdays from Sep 22 ·/)
+    .closest("li");
   expect(septemberRow).toHaveTextContent("7:30–8:00 PM");
   expect(septemberRow).toHaveTextContent("Richcraft Hall 3228");
   await user.click(
-    within(dayCell(29)).getByRole("button", { name: "Exec Meeting" }),
+    within(dayCell(29)).getByRole("button", { name: /^Exec Meeting, / }),
   );
   const september = screen.getByRole("dialog", { name: "Exec Meeting" });
   expect(september).toHaveTextContent("7:30–8:00 PM");
@@ -408,12 +388,12 @@ test("shows a meeting that changed room and time as it was that week", async () 
   await user.click(screen.getByRole("button", { name: "Next month" }));
   expect(screen.getAllByText(/^Tuesdays/)).toHaveLength(1);
   // From October's first Tuesday on: every week of the month, so no "from".
-  const octoberRow = screen.getByText("Tuesdays").closest("li");
+  const octoberRow = screen.getByText(/^Tuesdays ·/).closest("li");
   expect(octoberRow).toHaveTextContent("5:30–6:00 PM");
   expect(octoberRow).toHaveTextContent("MacOdrum Library");
   expect(within(dayCell(6)).getAllByText("Exec Meeting")).toHaveLength(1);
   await user.click(
-    within(dayCell(6)).getByRole("button", { name: "Exec Meeting" }),
+    within(dayCell(6)).getByRole("button", { name: /^Exec Meeting, / }),
   );
   const october = screen.getByRole("dialog", { name: "Exec Meeting" });
   expect(october).toHaveTextContent("5:30–6:00 PM");
@@ -425,30 +405,27 @@ test("marks public holidays on their days and lists them under the month", async
 
   // September 2026: Labour Day on the 7th, Truth and Reconciliation on the 30th.
   expect(
-    within(dayCell(7)).getByRole("button", { name: "Labour Day" }),
+    within(dayCell(7)).getByRole("button", { name: /^Labour Day, / }),
   ).toBeInTheDocument();
   expect(
     within(dayCell(30)).getByRole("button", {
-      name: "National Day for Truth and Reconciliation",
+      name: /^National Day for Truth and Reconciliation, /,
     }),
   ).toBeInTheDocument();
   expect(within(dayCell(8)).queryByRole("listitem")).not.toBeInTheDocument();
+  // The list is for what is left of the month: on the 22nd, not Labour Day.
   expect(
-    within(screen.getByRole("list", { name: "Holidays" })).getAllByRole(
-      "listitem",
-    ),
-  ).toHaveLength(2);
+    within(monthList()).getByText("National Day for Truth and Reconciliation"),
+  ).toBeInTheDocument();
+  expect(within(monthList()).queryByText("Labour Day")).toBeNull();
 
   // A holiday is not an event: October still says it has none.
   await user.click(screen.getByRole("button", { name: "Next month" }));
   expect(
-    within(dayCell(12)).getByRole("button", { name: "Thanksgiving" }),
+    within(dayCell(12)).getByRole("button", { name: /^Thanksgiving, / }),
   ).toBeInTheDocument();
-  expect(
-    screen.getByText("No events scheduled in October 2026."),
-  ).toBeInTheDocument();
-  const row = screen.getByText("Federal holiday").closest("button")!;
-  expect(row).toHaveTextContent("Thanksgiving");
+  expect(screen.getByText("No events in October 2026.")).toBeInTheDocument();
+  const row = within(monthList()).getByText("Thanksgiving").closest("button")!;
   expect(row).toHaveTextContent("Mon, Oct 12");
 });
 
@@ -456,7 +433,7 @@ test("opens a holiday's details, saying where it is a holiday", async () => {
   const user = setup();
 
   await user.click(
-    within(dayCell(7)).getByRole("button", { name: "Labour Day" }),
+    within(dayCell(7)).getByRole("button", { name: /^Labour Day, / }),
   );
   const details = screen.getByRole("dialog", { name: "Labour Day" });
   expect(details).toHaveTextContent("Monday, September 7, 2026");
@@ -468,41 +445,11 @@ test("opens a holiday's details, saying where it is a holiday", async () => {
     await user.click(screen.getByRole("button", { name: "Previous month" }));
   }
   await user.click(
-    within(dayCell(16)).getByRole("button", { name: "Family Day" }),
+    within(dayCell(16)).getByRole("button", { name: /^Family Day, / }),
   );
   expect(
     screen.getByRole("dialog", { name: "Family Day" }),
   ).toHaveAccessibleDescription("An Ontario statutory holiday.");
-});
-
-test("picks a year, then a month, to reach events from other years", async () => {
-  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-  const older = {
-    ...workshop,
-    id: "3",
-    title: "Linear Regression",
-    date: "2021-10-13",
-  };
-  render(
-    <MemoryRouter>
-      <EventsCalendar events={[older, workshop, icebreaker]} meetings={[]} />
-    </MemoryRouter>,
-  );
-
-  const shortcuts = screen.getByRole("navigation", {
-    name: "Months with events",
-  });
-  await user.click(
-    within(shortcuts).getByRole("button", { name: "2021, 1 event" }),
-  );
-
-  expect(screen.getByRole("heading", { name: "October 2021" })).toBeVisible();
-  expect(
-    within(dayCell(13)).getByText("Linear Regression"),
-  ).toBeInTheDocument();
-  expect(
-    within(shortcuts).getByRole("button", { name: "Oct 2021, 1 event" }),
-  ).toHaveAttribute("aria-current", "true");
 });
 
 test("shows a multi-day event on every day it runs, with its dates", () => {
@@ -524,7 +471,7 @@ test("shows a multi-day event on every day it runs, with its dates", () => {
   expect(within(dayCell(26)).getByText("CAIS Hackathon")).toBeInTheDocument();
   expect(within(dayCell(27)).getByText("CAIS Hackathon")).toBeInTheDocument();
   expect(within(dayCell(25)).queryByText("CAIS Hackathon")).toBeNull();
-  expect(screen.getByText("Sat, Sep 26 – Sun, Sep 27")).toBeInTheDocument();
+  expect(screen.getByText(/^Sat, Sep 26 – Sun, Sep 27/)).toBeInTheDocument();
 });
 
 test("opens on the current month when it opens after the page did", () => {
@@ -551,7 +498,7 @@ test("opens on the current month when it opens after the page did", () => {
       <NowProvider>{calendar}</NowProvider>
     </MemoryRouter>,
   );
-  expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
     "October 2026",
   );
 });
@@ -585,8 +532,39 @@ test("keeps the month it opened on when the next event ends during the visit", (
       </NowProvider>
     </MemoryRouter>,
   );
-  const heading = () => screen.getByRole("heading", { level: 3 });
+  const heading = () => screen.getByRole("heading", { level: 2 });
   expect(heading()).toHaveTextContent("September 2026");
   act(() => jest.advanceTimersByTime(2 * 60_000));
   expect(heading()).toHaveTextContent("September 2026");
+});
+
+test("lists only what is left of this month, and everything in others", async () => {
+  jest.setSystemTime(new Date(2026, 8, 25, 12));
+  const user = setup([
+    { ...execMeeting, id: "over", title: "Old Meeting", until: "2026-09-22" },
+    { ...execMeeting, id: "on", title: "Exec Meeting" },
+  ]);
+  // Nothing is next, so it opens on this month; the icebreaker was yesterday.
+  expect(screen.getByRole("table", { name: "September 2026" })).toBeVisible();
+  const list = within(monthList());
+  expect(list.getByText("Exec Meeting")).toBeInTheDocument();
+  expect(list.queryByText("Old Meeting")).toBeNull();
+  expect(list.queryByText("CAIS Icebreaker")).toBeNull();
+  // The grid still has both.
+  expect(within(dayCell(24)).getByText("CAIS Icebreaker")).toBeInTheDocument();
+  expect(within(dayCell(22)).getByText("Old Meeting")).toBeInTheDocument();
+
+  for (let i = 0; i < 7; i++) {
+    await user.click(screen.getByRole("button", { name: "Previous month" }));
+  }
+  expect(
+    within(monthList()).getByText("Training an AI Model!"),
+  ).toBeInTheDocument();
+});
+
+test("each entry's button says its day", async () => {
+  setup([execMeeting]);
+  expect(
+    within(dayCell(29)).getByRole("button", { name: "Exec Meeting, Sep 29" }),
+  ).toBeInTheDocument();
 });

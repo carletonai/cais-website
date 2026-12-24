@@ -47,7 +47,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: A sentence or two for the event's card, or the Instagram caption as posted.
+      description: A sentence or two for the event's page, or the Instagram caption as posted.
     validations:
       required: true
   - type: checkboxes

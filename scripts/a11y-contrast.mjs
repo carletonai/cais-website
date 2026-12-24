@@ -2,9 +2,8 @@
  * WCAG 2.2 Level AAA contrast audit (SC 1.4.6).
  *
  * Static analysis of Tailwind classes cannot answer this site's question,
- * because much of the text here sits on gradient washes, and the same token
- * classes resolve to different colours on the ink and paper surfaces. So this
- * measures pixels:
+ * because the same colours sit on several surfaces: the page, pop-ups, buttons
+ * and hover fills. So this measures pixels:
  *
  *   1. Render the page and screenshot it with artwork hidden ("ink" pass).
  *   2. Screenshot it again with glyphs made transparent ("backdrop" pass).

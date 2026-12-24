@@ -15,59 +15,47 @@ test("renders ProjectsPage correctly", () => {
   expect(asFragment()).toMatchSnapshot();
 });
 
-test("renders CuMind as a previous project", () => {
+const region = (name: string) => within(screen.getByRole("region", { name }));
+const titles = (name: string) =>
+  region(name)
+    .getAllByRole("heading", { level: 3 })
+    .map((heading) =>
+      heading.textContent?.replace(" (opens in a new tab)", ""),
+    );
+
+test("puts what the club is working on first, apart from past projects", () => {
   renderProjectsPage();
-
-  const cuMind = screen.getByRole("heading", { name: "CuMind" })
-    .parentElement as HTMLElement;
-  expect(within(cuMind).getByText("Previous Project")).toBeInTheDocument();
   expect(
-    screen.getByText(/MuZero-style reinforcement learning/i),
-  ).toBeInTheDocument();
-
-  const card = screen.getByRole("heading", { name: "CuMind" })
-    .parentElement as HTMLElement;
-  expect(
-    within(card).getByRole("link", { name: /view project/i }),
-  ).toHaveAttribute("href", "https://github.com/carletonai/CuMind");
+    screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent),
+  ).toEqual(["Working on now", "Past projects", "Winners of our hackathons"]);
+  expect(titles("Working on now")).toContain("AI NFL GM");
+  expect(titles("Past projects")).toEqual(
+    expect.arrayContaining(["CuMind", "CAIS Terminal"]),
+  );
 });
 
-test("links the CAIS Terminal project to the terminal in this site", () => {
+test("links each project from its title", () => {
   renderProjectsPage();
+  const cuMind = region("Past projects").getByRole("link", { name: /CuMind/ });
+  expect(cuMind).toHaveAttribute(
+    "href",
+    "https://github.com/carletonai/CuMind",
+  );
+  expect(cuMind).toHaveAttribute("target", "_blank");
 
-  const card = screen.getByRole("heading", { name: "CAIS Terminal" })
-    .parentElement as HTMLElement;
-  const link = within(card).getByRole("link", { name: /view project/i });
-  expect(link).toHaveAttribute("href", "/resources");
-  expect(link).not.toHaveAttribute("target");
-});
-
-test("lists hackathon winners apart from club projects", () => {
-  renderProjectsPage();
-
-  const hackathons = screen.getByRole("region", {
-    name: "Built at CAIS hackathons",
+  // The terminal is a page of this site.
+  const terminal = region("Past projects").getByRole("link", {
+    name: "CAIS Terminal",
   });
-  expect(
-    within(hackathons).getByText(
-      (_, element) =>
-        element?.tagName === "SPAN" &&
-        element.textContent === "CAIS Hackathon 2.0 · 1st Place",
-    ),
-  ).toBeInTheDocument();
-  // Each hackathon's name links its event page.
-  for (const link of within(hackathons).getAllByRole("link", {
-    name: "CAIS Hackathon 2.0",
-  })) {
-    expect(link).toHaveAttribute("href", "/events/62-cais-hackathon-2-0");
-  }
-  expect(
-    within(hackathons).queryByRole("heading", { name: "CuMind" }),
-  ).not.toBeInTheDocument();
-  expect(
-    within(screen.getByRole("region", { name: "Club projects" })).getByRole(
-      "heading",
-      { name: "CuMind" },
-    ),
-  ).toBeInTheDocument();
+  expect(terminal).toHaveAttribute("href", "/resources");
+  expect(terminal).not.toHaveAttribute("target");
+});
+
+test("says what each hackathon winner won", () => {
+  renderProjectsPage();
+  const winners = region("Winners of our hackathons");
+  expect(winners.getByText("1st Place, March 2026")).toBeInTheDocument();
+  expect(titles("Winners of our hackathons")).not.toContain("CuMind");
 });

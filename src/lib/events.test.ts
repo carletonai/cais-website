@@ -2,8 +2,8 @@ import {
   academicYear,
   allEvents,
   clubNumbers,
+  clubToday,
   eventStatus,
-  eventsWithResources,
   findEventBySlug,
   isLive,
   isUpcoming,
@@ -13,7 +13,6 @@ import {
   postLink,
   resourceLinks,
   rsvpFor,
-  seasonNow,
   type Break,
   type ClubEvent,
   type Meeting,
@@ -119,9 +118,11 @@ describe("upcoming and next", () => {
 
 describe("seasons", () => {
   it("turn over on September 1st, Ottawa time", () => {
+    const seasonAt = (iso: string) =>
+      academicYear({ date: clubToday(at(iso)) });
     // 10 PM on Aug 31 in Ottawa is already Sep 1 in UTC.
-    expect(seasonNow(at("2026-09-01T02:00:00Z"))).toBe("2025–26");
-    expect(seasonNow(at("2026-09-01T04:00:00Z"))).toBe("2026–27");
+    expect(seasonAt("2026-09-01T02:00:00Z")).toBe("2025–26");
+    expect(seasonAt("2026-09-01T04:00:00Z")).toBe("2026–27");
   });
 
   it("give an event the season it names, when it names one", () => {
@@ -213,14 +214,6 @@ describe("resourceLinks", () => {
       label: "Instagram post",
     });
     expect(postLink(findEventBySlug("67")!)).toBeNull();
-  });
-
-  it("lists past events with code or a recording, newest first", () => {
-    const list = eventsWithResources(allEvents, at("2026-10-08T16:00:00Z"));
-    expect(list[0].title).toBe(
-      "Machine Learning Workshop at Hack the Hill III",
-    );
-    expect(list.every((e) => e.materials || e.recording)).toBe(true);
   });
 });
 

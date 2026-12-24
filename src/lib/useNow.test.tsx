@@ -121,7 +121,7 @@ test("a component opened after the catch-up holds the time it opened, not the pa
   expect(container).toHaveTextContent(opened);
 });
 
-test("the prerendered HTML gives the date and no countdown, not words relative to the build", () => {
+test("the prerendered HTML gives the date, not words relative to the build", () => {
   const html = renderToString(
     <NowProvider initial={built}>
       <MemoryRouter>
@@ -129,10 +129,9 @@ test("the prerendered HTML gives the date and no countdown, not words relative t
       </MemoryRouter>
     </NowProvider>,
   );
-  expect(html).toContain("Next up · Sat, Oct 17");
+  expect(html).toContain("Next event");
+  expect(html).toContain("Sat, Oct 17");
   expect(html).not.toContain("In 7 days");
-  expect(html).not.toContain("Starts in");
-  expect(html).toContain("--");
 });
 
 test("a page built during an event does not say it is on now", () => {
@@ -144,13 +143,12 @@ test("a page built during an event does not say it is on now", () => {
       </MemoryRouter>
     </NowProvider>,
   );
-  expect(html).not.toContain("On now");
-  expect(html).not.toContain("live-pulse");
   expect(html).not.toContain("Happening now");
   expect(html).toContain("Sat, Oct 17");
 });
 
-test("once the clock catches up, the browser says how far off it is", () => {
+test("once the clock catches up, the browser says an event is on", () => {
+  jest.setSystemTime(new Date("2026-10-17T23:00:00Z")); // 7 PM in Ottawa
   const { container } = render(
     <NowProvider initial={built}>
       <MemoryRouter>
@@ -158,8 +156,5 @@ test("once the clock catches up, the browser says how far off it is", () => {
       </MemoryRouter>
     </NowProvider>,
   );
-  expect(container).toHaveTextContent("Next up · In 2 days");
-  expect(container).toHaveTextContent(
-    /Starts in 2 days, 6 hours and 0 minutes/,
-  );
+  expect(container).toHaveTextContent("Happening now");
 });

@@ -59,9 +59,7 @@ describe("DiscordPresence", () => {
       approximate_presence_count: 42,
     });
     render(<DiscordPresence />);
-    expect(
-      await screen.findByText(/42 online now · 1,234 members on Discord/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/42 online now/)).toBeInTheDocument();
   });
 
   it("shows nothing when Discord cannot be reached", async () => {

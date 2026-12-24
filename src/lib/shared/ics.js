@@ -210,12 +210,3 @@ export const outlookCalendarUrl = (/** @type {EventLike} */ event) => {
   });
   return `https://outlook.live.com/calendar/0/deeplink/compose?${params}`;
 };
-
-/** Google's "add calendar by URL" page for the feed. */
-export const googleSubscribeUrl = () =>
-  `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(
-    `webcal://carletonai.com${FEED_PATH}`,
-  )}`;
-
-/** Opens the default calendar app's subscribe prompt (Apple, Outlook). */
-export const webcalFeedUrl = () => `webcal://carletonai.com${FEED_PATH}`;

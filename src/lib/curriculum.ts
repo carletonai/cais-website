@@ -3,9 +3,8 @@ import { type ClubEvent, allEvents } from "@/lib/events";
 
 /**
  * The club's workshop series, from src/data/curriculum.json: each names its
- * sessions by event id, in the order they ran. A session's page says which
- * series it is part of, and a past one suggests the series' other sessions
- * before anything else.
+ * sessions by event id, in the order they ran. A past session's page
+ * suggests the series' other sessions before anything else.
  */
 export interface CurriculumSeries {
   id: string;

@@ -43,7 +43,7 @@ const RouteFallback = () => (
     aria-live="polite"
   >
     <span className="sr-only">Loading page…</span>
-    <div className="size-8 animate-spin rounded-full border-2 border-mark/30 border-t-mark" />
+    <div className="size-8 animate-spin rounded-full border-2 border-border border-t-foreground" />
   </div>
 );
 
@@ -55,7 +55,7 @@ const focusHeading = (el: HTMLElement) => {
 /**
  * After a client-side navigation: start the new page at its top, move focus
  * to its heading, and say which page it is, as a full page load would. A link
- * with a hash ("/events#past-events", "/#about") lands on that section
+ * with a hash ("/events#past-events") lands on that section
  * instead, since the router changes the hash without scrolling; keyed on the
  * navigation too, so a second link to the same hash still scrolls. Back and
  * forward keep the browser's own scroll restoration.
@@ -85,6 +85,8 @@ const RouteChange = () => {
       if (hash) {
         const target = document.getElementById(hash.slice(1));
         if (!target) return;
+        // A past team's year is folded until something links to it.
+        if (target instanceof HTMLDetailsElement) target.open = true;
         target.scrollIntoView();
         focusHeading(target.querySelector<HTMLElement>("h2") ?? target);
         return;

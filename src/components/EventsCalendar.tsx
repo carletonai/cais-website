@@ -1,21 +1,16 @@
-import { useId, useMemo, useState } from "react";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ClockIcon,
-  MapPinIcon,
-} from "lucide-react";
+import { useId, useState } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   type CalendarEntry,
   CalendarEntryDialog,
 } from "@/components/CalendarEntryDialog";
+import { rowsClass } from "@/components/brand/Section";
 import { cn } from "@/lib/utils";
 import {
   type Break,
   type ClubEvent,
   type Meeting,
-  DAYS,
   LONG_MONTHS,
   MONTHS,
   byWeekday,
@@ -67,7 +62,6 @@ const openingMonth = (events: readonly ClubEvent[], now: Date) => {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 };
 
-/** Every day of the month, as local-midnight dates. */
 /** The last day an event runs, as a local-midnight date. */
 const lastDay = (event: ClubEvent) =>
   eventDate({
@@ -75,6 +69,7 @@ const lastDay = (event: ClubEvent) =>
       event.endDate && event.endDate > event.date ? event.endDate : event.date,
   });
 
+/** Every day of the month, as local-midnight dates. */
 const daysOf = (month: Date) => {
   const count = new Date(
     month.getFullYear(),
@@ -101,49 +96,23 @@ const weeksOf = (days: Date[]) => {
   );
 };
 
-/**
- * Every month that has an event, oldest first and grouped by year, so any
- * past event is two clicks away (year, then month) rather than dozens.
- */
-const monthsWithEvents = (events: readonly ClubEvent[]) => {
-  const byMonth = new Map<number, { month: Date; count: number }>();
-  for (const event of events) {
-    const date = eventDate(event);
-    const month = new Date(date.getFullYear(), date.getMonth(), 1);
-    const entry = byMonth.get(month.getTime()) ?? { month, count: 0 };
-    entry.count += 1;
-    byMonth.set(month.getTime(), entry);
-  }
-
-  const byYear = new Map<number, { month: Date; count: number }[]>();
-  for (const [, entry] of [...byMonth].sort(([a], [b]) => a - b)) {
-    const year = entry.month.getFullYear();
-    byYear.set(year, [...(byYear.get(year) ?? []), entry]);
-  }
-  return [...byYear];
-};
-
 type EventsCalendarProps = {
   events: readonly ClubEvent[];
   /** Calendar-only entries: shown in the grid, never listed as events. */
   meetings: readonly Meeting[];
   /** Marked on each of their days; weekly meetings skip them, except exams. */
   breaks?: readonly Break[];
-  /** The month's heading: one level under the heading the calendar sits in. */
-  headingLevel?: "h2" | "h3";
 };
 
 /**
- * Month view of the same events the cards below list, plus club meetings.
+ * A month at a time: the club's events, its meetings, and the days it is off.
  * Titles only fit in the cells from `md` up; below that each entry is a dot,
- * and the agenda under the grid carries the details at every width. Any
- * entry, in the grid or the agenda, opens its full details.
+ * and the list under the grid says what they are. Any entry opens its details.
  */
 export function EventsCalendar({
   events,
   meetings,
   breaks = [],
-  headingLevel: MonthHeading = "h3",
 }: EventsCalendarProps) {
   const now = useNow();
   // Until someone picks a month, the month as of when the page was opened:
@@ -158,7 +127,6 @@ export function EventsCalendar({
   const [selected, setSelected] = useState<CalendarEntry | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const headingId = useId();
-  const shortcuts = useMemo(() => monthsWithEvents(events), [events]);
 
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -249,92 +217,84 @@ export function EventsCalendar({
     setDetailsOpen(true);
   };
 
+  // The list is for what is left of this month; other months list everything.
+  const isThisMonth = today.startsWith(isoDay(month).slice(0, 7));
+  const agenda = (
+    [
+      ...monthEvents.map((event) => ({
+        key: `event-${event.id}`,
+        title: event.title,
+        when: formatDateRange(event),
+        detail: [formatTimeRange(event.time), event.location ?? ""],
+        last: event.endDate ?? event.date,
+        entry: { kind: "event" as const, event },
+      })),
+      ...monthMeetings.map((meeting) => ({
+        key: `meeting-${meeting.id}`,
+        title: meeting.title,
+        when: meeting.weekly
+          ? `${WEEKDAYS[eventDate(meeting).getDay()][1]}s${weeksInMonth(meeting)}`
+          : formatEventDate(meeting.date),
+        detail: [formatTimeRange(meeting.time), meeting.location],
+        last: meeting.weekly ? meeting.until : meeting.date,
+        entry: { kind: "meeting" as const, meeting },
+      })),
+      ...monthHolidays.map((holiday) => ({
+        key: `holiday-${holiday.id}`,
+        title: holiday.name,
+        when: formatEventDate(holiday.date),
+        detail: [],
+        last: holiday.date,
+        entry: { kind: "holiday" as const, holiday },
+      })),
+      ...monthBreaks.map((termBreak) => ({
+        key: `break-${termBreak.id}`,
+        title: termBreak.name,
+        when: formatDateRange(termBreak),
+        detail: [],
+        last: termBreak.endDate,
+        entry: { kind: "break" as const, termBreak },
+      })),
+    ] satisfies {
+      key: string;
+      title: string;
+      when: string;
+      detail: string[];
+      /** Its last day; none for a weekly meeting with no end set. */
+      last: string | undefined;
+      entry: CalendarEntry;
+    }[]
+  ).filter(({ last }) => !isThisMonth || !last || last >= today);
+
   return (
-    <div className="p-4 sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Previous month"
-          onClick={() => showMonth(-1)}
-        >
-          <ChevronLeftIcon />
-        </Button>
-        <MonthHeading
+    <div>
+      <div className="mb-6 flex items-center justify-between gap-2">
+        <h2
           id={headingId}
           aria-live={live ? "polite" : undefined}
-          className="whitespace-nowrap text-lg font-semibold sm:text-2xl"
+          className="text-3xl sm:text-4xl"
         >
           {monthName(month)}
-        </MonthHeading>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Next month"
-          onClick={() => showMonth(1)}
-        >
-          <ChevronRightIcon />
-        </Button>
+        </h2>
+        <div className="-mr-2 flex">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Previous month"
+            onClick={() => showMonth(-1)}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Next month"
+            onClick={() => showMonth(1)}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
       </div>
-
-      <nav aria-label="Months with events" className="mb-5 space-y-3">
-        <div className="flex flex-wrap gap-2">
-          {shortcuts.map(([shortcutYear, months]) => {
-            const current = shortcutYear === year;
-            const count = months.reduce((sum, m) => sum + m.count, 0);
-
-            return (
-              <Button
-                key={shortcutYear}
-                size="sm"
-                variant={current ? "default" : "outline"}
-                aria-current={current ? "true" : undefined}
-                // A year jumps to its latest month with events.
-                onClick={() => setMonth(months[months.length - 1].month)}
-                // An sr-only span would be read "2021 , 3 events": it is
-                // out of flow, so name computation pads it with a space.
-                aria-label={`${shortcutYear}, ${count} ${count === 1 ? "event" : "events"}`}
-                className="rounded-full px-4"
-              >
-                {shortcutYear}
-              </Button>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {(
-            shortcuts.find(([shortcutYear]) => shortcutYear === year)?.[1] ?? []
-          ).map(({ month: shortcut, count }) => {
-            const current = shortcut.getTime() === month.getTime();
-
-            return (
-              <Button
-                key={shortcut.getTime()}
-                size="sm"
-                variant={current ? "default" : "outline"}
-                aria-current={current ? "true" : undefined}
-                onClick={() => setMonth(shortcut)}
-                className="gap-1.5 rounded-full px-3"
-              >
-                {MONTHS[shortcut.getMonth()]}
-                <span className="sr-only"> {year},</span>
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 text-xs",
-                    // A light tint over the brand fill drops below 7:1.
-                    current ? "bg-black/30" : "bg-current/20",
-                  )}
-                >
-                  {count}
-                </span>
-                <span className="sr-only">
-                  {count === 1 ? " event" : " events"}
-                </span>
-              </Button>
-            );
-          })}
-        </div>
-      </nav>
 
       <table
         aria-labelledby={headingId}
@@ -346,7 +306,7 @@ export function EventsCalendar({
               <th
                 key={short}
                 scope="col"
-                className="pb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                className="pb-2 text-left text-sm font-normal text-muted-foreground md:pl-2.5"
               >
                 <abbr title={full} className="no-underline">
                   {short}
@@ -367,10 +327,7 @@ export function EventsCalendar({
                 return (
                   <td
                     key={dayIndex}
-                    className={cn(
-                      "h-14 border border-border p-1 align-top md:h-24 md:p-1.5",
-                      hasEvent && "bg-brand/10",
-                    )}
+                    className="h-14 border-t border-border py-1.5 align-top md:h-24 md:px-1"
                   >
                     {day && (
                       <>
@@ -378,10 +335,12 @@ export function EventsCalendar({
                           className={cn(
                             "inline-flex h-7 w-7 items-center justify-center rounded-full text-sm",
                             isToday(day)
-                              ? "bg-brand font-semibold text-brand-foreground"
-                              : hasEvent
+                              ? "bg-foreground font-semibold text-background"
+                              : "md:justify-start md:pl-1.5",
+                            !isToday(day) &&
+                              (hasEvent
                                 ? "font-semibold text-foreground"
-                                : "text-muted-foreground",
+                                : "text-muted-foreground"),
                           )}
                         >
                           {day.getDate()}
@@ -395,30 +354,27 @@ export function EventsCalendar({
                               <li key={key}>
                                 <button
                                   type="button"
+                                  // Exams and meetings repeat all month, so
+                                  // each button also says its day.
+                                  aria-label={`${title}, ${shortDay(day)}`}
                                   onClick={() => showDetails(entry)}
                                   className={cn(
-                                    "flex h-6 w-full items-center justify-center rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:block md:h-auto md:min-h-6 md:px-1.5 md:py-0.5 md:text-left md:text-xs md:leading-snug md:hover:ring-1 md:hover:ring-primary/60",
-                                    entry.kind === "meeting"
-                                      ? "md:border md:border-border md:text-muted-foreground"
-                                      : entry.kind === "holiday" ||
-                                          entry.kind === "break"
-                                        ? "md:border md:border-dashed md:border-muted-foreground/60 md:italic md:text-muted-foreground"
-                                        : "md:bg-brand/20 md:font-medium md:text-primary",
+                                    "flex h-6 w-7 items-center justify-center rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:block md:h-auto md:min-h-6 md:w-full md:px-1.5 md:py-0.5 md:text-left md:text-xs md:leading-snug",
+                                    entry.kind === "event"
+                                      ? "md:bg-brand md:font-medium md:text-brand-foreground md:hover:bg-brand-hover"
+                                      : "md:text-muted-foreground md:hover:text-foreground",
                                   )}
                                 >
                                   <span
                                     aria-hidden="true"
                                     className={cn(
-                                      "block h-2 w-2 rounded-full md:hidden",
-                                      entry.kind === "meeting"
-                                        ? "bg-muted-foreground"
-                                        : entry.kind === "holiday" ||
-                                            entry.kind === "break"
-                                          ? "border border-muted-foreground"
-                                          : "bg-primary",
+                                      "block size-1.5 rounded-full md:hidden",
+                                      entry.kind === "event"
+                                        ? "bg-primary"
+                                        : "bg-muted-foreground",
                                     )}
                                   />
-                                  <span className="sr-only md:not-sr-only md:line-clamp-2">
+                                  <span className="sr-only md:not-sr-only md:line-clamp-3">
                                     {title}
                                   </span>
                                 </button>
@@ -436,141 +392,26 @@ export function EventsCalendar({
         </tbody>
       </table>
 
-      <div className="mt-6 space-y-3">
-        {monthEvents.length === 0 ? (
-          <p className="text-center text-muted-foreground">
-            No events scheduled in {monthName(month)}.
+      {/* The cells name everything from `md` up; on a phone they hold dots. */}
+      <div className="mt-6 md:hidden">
+        {monthEvents.length === 0 && (
+          <p className="mb-4 text-muted-foreground">
+            No events in {monthName(month)}.
           </p>
-        ) : (
-          <ul className="space-y-3">
-            {monthEvents.map((event) => {
-              const date = eventDate(event);
-
-              return (
-                <li key={event.id}>
-                  <button
-                    type="button"
-                    onClick={() => showDetails({ kind: "event", event })}
-                    className="flex w-full gap-4 rounded-lg border border-border bg-background/60 p-4 text-left transition-colors hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <time
-                      dateTime={event.date}
-                      className="flex w-12 shrink-0 flex-col items-center"
-                    >
-                      <span className="text-xs font-medium uppercase text-primary">
-                        {DAYS[date.getDay()]}
-                      </span>
-                      <span className="text-2xl font-bold leading-tight">
-                        {date.getDate()}
-                      </span>
-                    </time>
-                    <span className="block min-w-0">
-                      <span className="block font-semibold">{event.title}</span>
-                      <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                        {event.endDate && event.endDate > event.date && (
-                          <span>{formatDateRange(event)}</span>
-                        )}
-                        {event.time && (
-                          <span className="inline-flex items-center gap-1">
-                            <ClockIcon className="h-4 w-4" />
-                            {formatTimeRange(event.time)}
-                          </span>
-                        )}
-                        {event.location && (
-                          <span className="inline-flex items-center gap-1">
-                            <MapPinIcon className="h-4 w-4" />
-                            {event.location}
-                          </span>
-                        )}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
         )}
-
-        {monthMeetings.length > 0 && (
-          <ul className="space-y-2">
-            {monthMeetings.map((meeting) => (
-              <li key={meeting.id}>
+        {agenda.length > 0 && (
+          <ul aria-label="This month" className={rowsClass}>
+            {agenda.map(({ key, title, when, detail, entry }) => (
+              <li key={key}>
                 <button
                   type="button"
-                  onClick={() => showDetails({ kind: "meeting", meeting })}
-                  className="flex w-full flex-wrap gap-x-4 gap-y-1 rounded-lg border border-dashed border-border px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => showDetails(entry)}
+                  className="block w-full py-3 text-left"
                 >
-                  <span className="font-medium text-foreground">
-                    {meeting.title}
+                  <span className="block font-medium">{title}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[when, ...detail].filter(Boolean).join(" · ")}
                   </span>
-                  <span>
-                    {meeting.weekly
-                      ? `${WEEKDAYS[eventDate(meeting).getDay()][1]}s${weeksInMonth(meeting)}`
-                      : formatEventDate(meeting.date)}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <ClockIcon className="h-4 w-4" />
-                    {formatTimeRange(meeting.time)}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPinIcon className="h-4 w-4" />
-                    {meeting.location}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {monthHolidays.length > 0 && (
-          <ul aria-label="Holidays" className="space-y-2">
-            {monthHolidays.map((holiday) => (
-              <li key={holiday.id}>
-                <button
-                  type="button"
-                  onClick={() => showDetails({ kind: "holiday", holiday })}
-                  className="flex w-full flex-wrap gap-x-4 gap-y-1 rounded-lg border border-dotted border-border px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="font-medium text-foreground">
-                    {holiday.name}
-                  </span>
-                  <time dateTime={holiday.date}>
-                    {formatEventDate(holiday.date)}
-                  </time>
-                  <span>
-                    {holiday.scope === "Ontario"
-                      ? "Ontario holiday"
-                      : "Federal holiday"}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {monthBreaks.length > 0 && (
-          <ul
-            aria-label={
-              monthBreaks.some((termBreak) => termBreak.exams)
-                ? "Breaks and exams"
-                : "Breaks"
-            }
-            className="space-y-2"
-          >
-            {monthBreaks.map((termBreak) => (
-              <li key={termBreak.id}>
-                <button
-                  type="button"
-                  onClick={() => showDetails({ kind: "break", termBreak })}
-                  className="flex w-full flex-wrap gap-x-4 gap-y-1 rounded-lg border border-dotted border-border px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="font-medium text-foreground">
-                    {termBreak.name}
-                  </span>
-                  <span>{formatDateRange(termBreak)}</span>
-                  {!termBreak.exams && (
-                    <span>No classes; meetings take the week off</span>
-                  )}
                 </button>
               </li>
             ))}

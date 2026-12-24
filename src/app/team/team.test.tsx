@@ -19,7 +19,7 @@ test("shows the current team only, with a way to the past teams", () => {
   );
 
   expect(
-    screen.getByRole("heading", { level: 1, name: "Current Team" }),
+    screen.getByRole("heading", { level: 1, name: "Team" }),
   ).toBeInTheDocument();
   expect(screen.queryByText("2021-2022")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: /past teams/i })).toHaveAttribute(

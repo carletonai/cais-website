@@ -23,22 +23,15 @@ describe("Navbar Component", () => {
     expect(logo.src).toContain("logo.svg");
   });
 
-  it("renders navigation links", () => {
+  it("links the four main pages and nothing else", () => {
     renderNavbar();
-    const links = [
-      "Home",
-      "Events",
-      "Projects",
-      "Team",
-      "Governance",
-      "Current Team",
-      "Past Teams",
-      "Contact",
-    ];
-    links.forEach((link) => {
-      expect(screen.getAllByText(link).length).toBeGreaterThan(0);
-    });
-    expect(screen.queryByText("Workshops")).not.toBeInTheDocument();
+    const pages = ["Events", "Projects", "Team", "Contact"];
+    expect(
+      screen
+        .getAllByRole("link")
+        .map((link) => link.textContent)
+        .filter((text) => text !== "Carleton AI Society"),
+    ).toEqual(pages);
   });
 
   it("shows mobile menu when hamburger button is clicked", () => {
@@ -60,18 +53,16 @@ describe("Navbar Component", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("drops the removed About and Get Involved tabs", () => {
-    renderNavbar();
-    expect(screen.queryByText("About")).not.toBeInTheDocument();
-    expect(screen.queryByText("Get Involved")).not.toBeInTheDocument();
-    expect(screen.queryByText("Resources")).not.toBeInTheDocument();
-  });
-
-  it("keeps the Team tab lit on every page under it", () => {
+  it("marks the section the current page is in", () => {
     window.history.pushState({}, "", "/team/past");
     renderNavbar();
-    const [teamTab] = screen.getAllByRole("link", { name: "Team" });
-    expect(teamTab.className).toContain("text-primary");
+    expect(screen.getByRole("link", { name: "Team" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByRole("link", { name: "Events" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("closes mobile menu when a link is clicked", () => {

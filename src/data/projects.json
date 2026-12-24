@@ -5,7 +5,7 @@
       "title": "AI Pokémon Battle Trainer",
       "status": "Active Project",
       "period": "Fall 2026",
-      "description": "Teaching an AI to battle Pokémon from scratch, then putting it on the real Pokémon Showdown ladder against people, starting with Gen 1 random battles: bots that copy strong players from replays, and one trained by battling itself.",
+      "description": "Teaching an AI to battle Pokémon, then putting it up against real players on Pokémon Showdown.",
       "link": "https://github.com/carletonai/pokemon-battle-trainer",
       "tags": ["Python", "Reinforcement Learning", "poke-env"]
     },
@@ -14,7 +14,7 @@
       "title": "AI NFL GM",
       "status": "Active Project",
       "period": "Fall 2026",
-      "description": "Pricing every NFL player and draft pick in one number, surplus value: what a player produces minus what he costs against the salary cap. The goal is a trade calculator and a draft board, using free nflverse data.",
+      "description": "Putting one price on every NFL player and draft pick, for a trade calculator and a draft board.",
       "link": "https://github.com/carletonai/ai-nfl-gm",
       "tags": ["Python", "pandas", "Sports Analytics"]
     },
@@ -23,13 +23,13 @@
       "title": "AI Notetaker",
       "status": "Active Project",
       "period": "Fall 2026",
-      "description": "A club project building an AI notetaker. It started in November 2026, and the team meets online every Sunday."
+      "description": "Building an AI notetaker."
     },
     {
       "id": "cais-terminal",
       "title": "CAIS Terminal",
       "status": "Previous Project",
-      "description": "An interactive terminal in the browser for exploring CAIS: learning resources, community links, upcoming events, the team, and a few easter eggs. Type 'help' to get started.",
+      "description": "A terminal in your browser for exploring the club.",
       "link": "/resources",
       "tags": ["React", "TypeScript", "Terminal UI"],
       "period": "Summer 2025"
@@ -38,7 +38,7 @@
       "id": "cumind",
       "title": "CuMind",
       "status": "Previous Project",
-      "description": "A MuZero-style reinforcement learning framework built with JAX and Flax, combining a learned model with Monte Carlo Tree Search for complex decision-making environments.",
+      "description": "A MuZero-style reinforcement learning framework, built with JAX.",
       "link": "https://github.com/carletonai/CuMind",
       "tags": ["JAX", "Flax", "MuZero", "MCTS", "Reinforcement Learning"],
       "period": "Summer 2025"
@@ -48,7 +48,7 @@
       "title": "The Carleton AI Show",
       "status": "Podcast",
       "period": "2020–21",
-      "description": "The club's interview podcast about AI, with guests from industry and academia: Nayeem Ekbal of ReveMax, Dr. Matthew Holden, Dr. Jacob Levman and Dr. Tracey P. Lauriault.",
+      "description": "Interviews about AI with guests from industry and academia.",
       "link": "https://www.youtube.com/playlist?list=PLu55JWqZn53tChUFVmfUtw2t2G11opMAh",
       "tags": ["Podcast", "Interviews"]
     },
@@ -57,7 +57,7 @@
       "title": "CAIS Workshop Code",
       "status": "Previous Project",
       "period": "2022–24",
-      "description": "The code behind CAIS workshops by Workshop Lead Farzad Roozitalab: GPT-2 text generation, BERT sentiment analysis, GANs, U-Net segmentation, attention mechanisms and more.",
+      "description": "Code from the workshops Farzad Roozitalab led.",
       "link": "https://github.com/Farzad-R/CAIS",
       "tags": ["NLP", "Computer Vision", "Generative Models"]
     },
@@ -66,7 +66,7 @@
       "title": "Digit Recognition",
       "status": "Previous Project",
       "period": "Winter 2020",
-      "description": "A multi-session club project that trained a model on the MNIST handwritten-digit dataset, aiming to serve it on a web page where you draw a digit for it to read.",
+      "description": "A model that reads handwritten digits.",
       "link": "https://github.com/Itzaek/DigitRecognition",
       "tags": ["MNIST", "Flask", "Python"]
     },
@@ -75,7 +75,7 @@
       "title": "Rock-Paper-Scissors AI",
       "status": "Previous Project",
       "period": "Fall 2019",
-      "description": "The club-wide project for Fall 2019, built by 17 members: a Python AI designed to beat real human players at Rock, Paper, Scissors.",
+      "description": "An AI that plays Rock, Paper, Scissors against people, built by 17 members.",
       "link": "https://github.com/carletonai/Rock-Paper-Scissors-Project",
       "tags": ["Python", "Game AI"]
     },
@@ -85,7 +85,7 @@
       "status": "1st Place",
       "hackathon": "CAIS Hackathon 2.0",
       "period": "March 2026",
-      "description": "An AI tutor that helps students understand concepts instead of handing them the answers.",
+      "description": "An AI tutor that explains the idea instead of giving the answer.",
       "tags": ["AI Tutor", "Education"]
     },
     {
@@ -94,7 +94,7 @@
       "status": "2nd Place",
       "hackathon": "CAIS Hackathon 2.0",
       "period": "March 2026",
-      "description": "A web app that tracks drowsiness through eye movement to help students study and manage their energy.",
+      "description": "A web app that spots drowsiness from eye movement while you study.",
       "tags": ["Computer Vision", "Web App"]
     },
     {
@@ -103,7 +103,7 @@
       "status": "3rd Place",
       "hackathon": "CAIS Hackathon 2.0",
       "period": "March 2026",
-      "description": "An AI agent that uses retrieval-augmented generation to track deadlines and break assignments into manageable tasks.",
+      "description": "An AI agent that tracks deadlines and splits up assignments.",
       "tags": ["RAG", "Agents"]
     },
     {
@@ -112,7 +112,7 @@
       "status": "Best Application Project",
       "hackathon": "CAIS Hackathon 2023",
       "period": "March 2023",
-      "description": "Real-time sentiment analysis for YouTube livestream chat, by Ryan Diep and Mika Toktamyssov, built with Node.js, the Cohere API and the YouTube Data API.",
+      "description": "Live sentiment analysis for YouTube chat, by Ryan Diep and Mika Toktamyssov.",
       "link": "https://devpost.com/software/chatroller",
       "tags": ["Node.js", "Cohere", "Sentiment Analysis"]
     },
@@ -122,7 +122,7 @@
       "status": "Best Fundamental Project",
       "hackathon": "CAIS Hackathon 2023",
       "period": "March 2023",
-      "description": "A machine learning language detector that identifies 11 languages, by Ryan Guo, Sahith Nulu, Roshan Dewmina Silva and Ethan Huynh.",
+      "description": "A detector for 11 languages, by Ryan Guo, Sahith Nulu, Roshan Dewmina Silva and Ethan Huynh.",
       "link": "https://devpost.com/software/wlit",
       "tags": ["scikit-learn", "spaCy", "NLP"]
     }

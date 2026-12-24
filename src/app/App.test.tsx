@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
 
@@ -35,4 +35,14 @@ test("the navbar's Search button opens the same palette", async () => {
   render(<App />);
   await user.click(screen.getAllByRole("button", { name: "Search" })[0]);
   expect(await dialog()).toBeInTheDocument();
+});
+
+test("a link to a past team unfolds its year", async () => {
+  Element.prototype.scrollIntoView = jest.fn();
+  window.history.pushState({}, "", "/team/past#team-2022-2023");
+  render(<App />);
+  const heading = await screen.findByRole("heading", { name: "2022–23" });
+  const year = heading.closest("details")!;
+  expect(year).toHaveAttribute("id", "team-2022-2023");
+  await waitFor(() => expect(year.open).toBe(true));
 });

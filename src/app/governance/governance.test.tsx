@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import Governance from "./governance";
 
@@ -17,18 +17,11 @@ describe("Governance", () => {
     ).toBeInTheDocument();
   });
 
-  it("links to the rest of the Team tab and the constitution", () => {
+  it("says what each executive does, and links the constitution", () => {
     renderGovernance();
-    const pages = screen.getByRole("navigation", { name: "Team pages" });
-
+    expect(screen.getAllByRole("term")).toHaveLength(6);
     expect(
-      within(pages).getByRole("link", { name: /Current Team/ }),
-    ).toHaveAttribute("href", "/team");
-    expect(
-      within(pages).getByRole("link", { name: /Past Teams/ }),
-    ).toHaveAttribute("href", "/team/past");
-    expect(
-      within(pages).getByRole("link", { name: /Constitution/ }),
+      screen.getByRole("link", { name: /Read the constitution/ }),
     ).toHaveAttribute("href", "/constitution.pdf");
   });
 });

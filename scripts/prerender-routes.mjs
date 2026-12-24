@@ -139,18 +139,12 @@ const FONTS = [
   },
 ];
 
-// The body and heading faces are needed for the first paint, and the mono
-// face labels the hero and the navigation; without a preload they queue
+// Both faces are needed for the first paint: without a preload they queue
 // behind the stylesheet and the headline rewraps late.
-const preloads = [
-  ...FONTS.map(({ file }) => file),
-  builtFont("ibm-plex-mono-latin-500-normal-"),
-]
-  .map(
-    (file) =>
-      `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin />`,
-  )
-  .join("\n    ");
+const preloads = FONTS.map(
+  ({ file }) =>
+    `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin />`,
+).join("\n    ");
 
 const template = readFileSync(index, "utf8").replace(
   "</head>",

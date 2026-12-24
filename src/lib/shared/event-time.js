@@ -252,12 +252,6 @@ export const formatEventDate = (date, options = {}) => {
   return options.year ? `${text}, ${y}` : text;
 };
 
-/** "Oct 9, 2026": compact, for archive rows. */
-export const formatShortDate = (/** @type {string} */ date) => {
-  const { y, m, d } = ymd(date);
-  return `${MONTHS[m - 1]} ${d}, ${y}`;
-};
-
 /** 1110 -> "6:30 PM" */
 const clock12 = (/** @type {number} */ minuteOfDay, withPeriod = true) => {
   const m = ((minuteOfDay % 1440) + 1440) % 1440;

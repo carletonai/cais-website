@@ -1,4 +1,3 @@
-import { MailIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { newsletterAction } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -24,12 +23,11 @@ export function NewsletterForm({
       aria-labelledby="newsletter-heading"
       className={cn("max-w-md", className)}
     >
-      <h3 id="newsletter-heading" className="text-lg">
+      <h2 id="newsletter-heading" className="text-2xl">
         <label htmlFor="newsletter-email">Email updates</label>
-      </h3>
+      </h2>
       <p id="newsletter-hint" className="mt-1 text-sm text-muted-foreground">
-        The term’s first workshop and the big events: a few emails a year, and
-        unsubscribe any time.
+        A few emails a year, about the big events.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
@@ -40,13 +38,12 @@ export function NewsletterForm({
           required
           placeholder="you@cmail.carleton.ca"
           aria-describedby="newsletter-hint"
-          className="h-11 w-full min-w-0 flex-1 rounded-full border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground"
+          className="h-11 w-full min-w-0 rounded-full sm:flex-1 border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground"
         />
         {/* Marks where the subscriber came from, in Buttondown's list. */}
         <input type="hidden" name="tag" value="website" />
         <input type="hidden" name="embed" value="1" />
         <Button type="submit" className="shrink-0">
-          <MailIcon aria-hidden="true" />
           Subscribe
         </Button>
       </div>

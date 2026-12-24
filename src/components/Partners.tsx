@@ -1,84 +1,56 @@
-import { ArrowUpRightIcon } from "lucide-react";
-import { Section, SectionHeader } from "@/components/brand/Section";
+import { Section } from "@/components/brand/Section";
 import { type Partner, partnerInitials, partners } from "@/lib/partners";
 
-/** A partner's mark: its logo, or its initials until there is one. */
+const markClass =
+  "flex size-14 items-center justify-center rounded-lg sm:size-16";
+
+/** A partner's logo, or its initials until there is one. */
 function PartnerMark({ partner }: { partner: Partner }) {
-  if (partner.logo) {
-    return (
-      <img
-        src={partner.logo}
-        alt=""
-        width={96}
-        height={96}
-        loading="lazy"
-        decoding="async"
-        className="size-16 rounded-xl bg-white object-contain sm:size-20"
-      />
-    );
-  }
-  return (
+  return partner.logo ? (
+    <img
+      src={partner.logo}
+      alt={partner.name}
+      width={96}
+      height={96}
+      loading="lazy"
+      decoding="async"
+      className={`${markClass} bg-white object-contain`}
+    />
+  ) : (
     <span
-      aria-hidden="true"
-      className="flex size-16 items-center justify-center rounded-xl border border-border bg-background font-mono text-base font-semibold tracking-wide text-primary sm:size-20"
+      role="img"
+      aria-label={partner.name}
+      className={`${markClass} border border-border text-sm font-medium`}
     >
       {partnerInitials(partner.name)}
     </span>
   );
 }
 
-/** The organizations the club has run events with, on the home page. */
+/** The organizations the club has run events with: their logos, linked. */
 export function Partners() {
   if (partners.length === 0) return null;
 
   return (
-    <Section id="partners" labelledBy="partners-heading">
-      <SectionHeader
-        id="partners-heading"
-        label="Partners"
-        title="Who we build with"
-        lede="Clubs, student societies, hackathons and sponsors the society has worked with."
-      />
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {partners.map((partner) => {
-          const body = (
-            <>
+    <Section id="partners" title="Partners" headingId="partners-heading">
+      <ul className="flex flex-wrap gap-3">
+        {partners.map((partner) => (
+          <li key={partner.id} title={partner.name}>
+            {partner.url ? (
+              <a
+                href={partner.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block transition-opacity hover:opacity-75"
+              >
+                <PartnerMark partner={partner} />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
               <PartnerMark partner={partner} />
-              <span className="mt-3 block text-sm font-semibold leading-snug">
-                {partner.name}
-                {partner.url && (
-                  <ArrowUpRightIcon
-                    aria-hidden="true"
-                    className="ml-1 inline size-3.5 align-[-2px] text-muted-foreground"
-                  />
-                )}
-              </span>
-              <span className="mt-1 block text-xs text-muted-foreground">
-                {partner.blurb}
-              </span>
-            </>
-          );
-          const className =
-            "flex h-full flex-col items-center rounded-2xl border border-border bg-card p-4 text-center";
-
-          return (
-            <li key={partner.id}>
-              {partner.url ? (
-                <a
-                  href={partner.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${className} transition-colors hover:border-primary/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring`}
-                >
-                  {body}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              ) : (
-                <div className={className}>{body}</div>
-              )}
-            </li>
-          );
-        })}
+            )}
+          </li>
+        ))}
       </ul>
     </Section>
   );

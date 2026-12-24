@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  CalendarPlusIcon,
-  CheckIcon,
-  CopyIcon,
-  DownloadIcon,
-  ExternalLinkIcon,
-  Rss,
-  Share2Icon,
-} from "lucide-react";
+import { rowsClass } from "@/components/brand/Section";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,24 +8,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { type ClubEvent, eventPath, formatWhen } from "@/lib/events";
 import {
-  type ClubEvent,
-  eventPath,
-  eventWindow,
-  formatWhen,
-} from "@/lib/events";
-import {
-  FEED_PATH,
-  SITE_URL,
   googleCalendarUrl,
-  googleSubscribeUrl,
   icsPath,
   outlookCalendarUrl,
-  webcalFeedUrl,
 } from "@/lib/shared/ics.js";
 import { cn } from "@/lib/utils";
-
-const FEED_URL = `${SITE_URL}${FEED_PATH}`;
 
 /**
  * Every choice is a link, which Radix skips when it picks what to focus, so a
@@ -46,97 +27,32 @@ const startOnDialog = (e: Event) => {
   (e.currentTarget as HTMLElement | null)?.focus();
 };
 
-/** A full-width row in the calendar dialogs. */
+/** A row in the calendar dialog. */
 function Choice({
   href,
   external = false,
-  icon: Icon,
   title,
   detail,
 }: {
   href: string;
   external?: boolean;
-  icon: typeof DownloadIcon;
   title: string;
-  detail: string;
+  detail?: string;
 }) {
   return (
     <li>
       <a
         href={href}
         {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-        className="flex min-h-14 items-center gap-4 rounded-xl border border-border px-4 py-3 transition-colors hover:border-input hover:bg-accent"
+        className="flex min-h-14 flex-col justify-center py-3 hover:underline hover:underline-offset-4"
       >
-        <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-        <span className="flex flex-col">
-          <span className="font-semibold">{title}</span>
+        <span className="font-medium">{title}</span>
+        {detail && (
           <span className="text-sm text-muted-foreground">{detail}</span>
-        </span>
+        )}
         {external && <span className="sr-only"> (opens in a new tab)</span>}
       </a>
     </li>
-  );
-}
-
-/** Copies the feed URL, for calendar apps that ask for one. */
-function CopyFeedUrl() {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <code className="min-w-0 flex-1 truncate rounded-lg border border-border bg-background px-3 py-2.5 font-mono text-sm">
-        {FEED_URL}
-      </code>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(FEED_URL);
-            setCopied(true);
-          } catch {
-            setCopied(false);
-          }
-        }}
-      >
-        {copied ? (
-          <CheckIcon aria-hidden="true" />
-        ) : (
-          <CopyIcon aria-hidden="true" />
-        )}
-        {copied ? "Copied" : "Copy link"}
-      </Button>
-      <span role="status" className="sr-only">
-        {copied ? "Calendar link copied" : ""}
-      </span>
-    </div>
-  );
-}
-
-function SubscribeChoices() {
-  return (
-    <>
-      <ul className="space-y-2">
-        <Choice
-          href={webcalFeedUrl()}
-          icon={Rss}
-          title="Apple Calendar or Outlook"
-          detail="Subscribe once; events added here appear on their own"
-        />
-        <Choice
-          href={googleSubscribeUrl()}
-          external
-          icon={ExternalLinkIcon}
-          title="Google Calendar"
-          detail="Adds the CAIS calendar to your Google account"
-        />
-      </ul>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Any other app: subscribe by URL.
-      </p>
-      <div className="mt-2">
-        <CopyFeedUrl />
-      </div>
-    </>
   );
 }
 
@@ -154,7 +70,6 @@ export function AddToCalendarButton({
     <Dialog>
       <DialogTrigger asChild>
         <Button variant={variant} className={className}>
-          <CalendarPlusIcon aria-hidden="true" />
           Add to calendar
         </Button>
       </DialogTrigger>
@@ -168,40 +83,23 @@ export function AddToCalendarButton({
         <DialogDescription className="mb-5 mt-2">
           {event.title}: {formatWhen(event, { year: true })}
         </DialogDescription>
-        <ul className="space-y-2">
+        <ul className={rowsClass}>
           <Choice
             href={icsPath(event)}
-            icon={DownloadIcon}
             title="Apple Calendar, Outlook or other apps"
-            detail={
-              eventWindow(event).allDay
-                ? "Downloads an .ics file to open in your calendar app"
-                : "Downloads an .ics file with a reminder an hour before"
-            }
+            detail="Downloads an .ics file"
           />
           <Choice
             href={googleCalendarUrl(event)}
             external
-            icon={ExternalLinkIcon}
             title="Google Calendar"
-            detail="Opens Google Calendar with the event filled in"
           />
           <Choice
             href={outlookCalendarUrl(event)}
             external
-            icon={ExternalLinkIcon}
             title="Outlook.com"
-            detail="Opens Outlook on the web with the event filled in"
           />
         </ul>
-        <div className="mt-6 border-t border-border pt-5">
-          <p className="font-semibold">Want every event?</p>
-          <p className="mb-3 text-sm text-muted-foreground">
-            Subscribe once and events added to this site appear in your calendar
-            on their own.
-          </p>
-          <SubscribeChoices />
-        </div>
       </DialogContent>
     </Dialog>
   );
@@ -249,11 +147,6 @@ export function ShareButton({
         onClick={share}
         aria-label={`Share ${event.title}`}
       >
-        {copied ? (
-          <CheckIcon aria-hidden="true" />
-        ) : (
-          <Share2Icon aria-hidden="true" />
-        )}
         {copied ? "Link copied" : "Share"}
       </Button>
       <span role="status" className="sr-only">

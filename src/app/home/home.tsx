@@ -1,20 +1,16 @@
 import Hero from "../../components/Hero";
-import { AboutSection } from "../../components/AboutSection";
-import { CatchUp, ComingUp } from "../../components/HomeEvents";
-import { JoinCTA } from "../../components/JoinCTA";
+import { RecentEvents } from "../../components/RecentEvents";
+import { NextUp } from "../../components/events/NextUp";
 import { Partners } from "../../components/Partners";
 
-const HomePage = () => {
-  return (
-    <>
-      <Hero />
-      <ComingUp />
-      <CatchUp />
-      <AboutSection />
-      <Partners />
-      <JoinCTA />
-    </>
-  );
-};
+/** What the club is, what is on next, what it has done lately, and with whom. */
+const HomePage = () => (
+  <>
+    <Hero />
+    <NextUp />
+    <RecentEvents />
+    <Partners />
+  </>
+);
 
 export default HomePage;

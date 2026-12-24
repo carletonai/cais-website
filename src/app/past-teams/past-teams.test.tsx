@@ -12,7 +12,7 @@ test("lists every past team under its own year heading", () => {
   );
 
   expect(
-    screen.getByRole("heading", { level: 1, name: "Past Teams" }),
+    screen.getByRole("heading", { level: 1, name: "Past teams" }),
   ).toBeInTheDocument();
   for (const team of oldTeamsData.teams) {
     expect(
