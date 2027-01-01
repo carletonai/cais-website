@@ -59,16 +59,22 @@ Open [http://localhost:5173](http://localhost:5173) with your browser to see the
   - Jest for testing
 
 - **Forced dependency versions**:
-  - `pnpm.overrides` in `package.json` lifts glob to 14.0.6+ and minimatch
-    to 11.0.1+: glob 14.0.6 is the first release patched for both
-    GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c, and minimatch 11.0.1 for
-    GHSA-g3hv-75wg-m249. Jest and babel-plugin-istanbul's test-exclude still
-    ask for older versions. Dependabot does not raise an override, so a new
-    advisory for glob or minimatch shows up as an alert with no pull request:
-    raise the override by hand. Drop each override once those packages
-    require the patched versions themselves. glob also bundles its own copy
-    of minimatch, which neither the override nor Dependabot sees; it only
-    ever matches this repository's own Jest config.
+  - `pnpm.overrides` in `package.json` lifts glob to 14.0.9+ and minimatch
+    to 11.0.25+: glob 14.0.9 is the first release patched for
+    GHSA-c2rc-mfgr-7g6v and everything before it, and minimatch 11.0.25 for
+    GHSA-p9q2-3w37-w9wr and everything before it. Jest and
+    babel-plugin-istanbul's test-exclude still ask for older versions.
+    Dependabot does not raise an override, so a new advisory for glob or
+    minimatch shows up as an alert with no pull request: raise the override
+    by hand. Drop each override once those packages require the patched
+    versions themselves. glob also bundles its own copy of minimatch, which
+    neither the override nor Dependabot sees; it only ever matches this
+    repository's own Jest config.
+  - Two more glob advisories, GHSA-ph72-6qx5-m2gq and GHSA-w4g8-mp59-hhc3,
+    are fixed only in glob 15 (15.0.5 and 15.0.14). Neither matters here: one
+    needs `includeChildMatches: false`, which nothing sets, and the other a
+    custom ignore object, where test-exclude passes plain patterns. As a
+    major, 15.0.14 waits until it is 14 days old, on January 8, 2027.
   - The same overrides lift parse5 to 8.1.1+, the first release patched for
     GHSA-wp8c-jm64-5g84. jest-environment-jsdom's jsdom 26 and `@types/jsdom`
     still ask for parse5 7, which has no patched release. parse5 8 ships only
@@ -76,12 +82,12 @@ Open [http://localhost:5173](http://localhost:5173) with your browser to see the
     allows. Only the tests' own markup goes through it. Drop the override
     once jest-environment-jsdom moves to a jsdom that asks for parse5 8.
   - `@istanbuljs/load-nyc-config>js-yaml` gives babel-plugin-istanbul's
-    config loader the js-yaml 4.3.2 that `@eslint/eslintrc` and cosmiconfig
+    config loader the js-yaml 4.3.3 that `@eslint/eslintrc` and cosmiconfig
     already use, in place of the ^3.13.1 it asks for, so the lockfile holds
     one js-yaml. It only calls `load()`, which js-yaml 4 keeps. It is not a
-    security pin: js-yaml 3.15.2, inside that range, has the same fixes, so
+    security pin: js-yaml 3.15.3, inside that range, has the same fixes, so
     the override can be dropped at any time (the lockfile then adds js-yaml
-    3.15.2, argparse 1, esprima and sprintf-js).
+    3.15.3, argparse 1, esprima and sprintf-js).
   - TypeScript stays on 6.x, and Dependabot skips its major updates, until a
     typescript-eslint release supports TypeScript 7.
   - deepmerge, which Jest's config loader uses, has a low-severity advisory
